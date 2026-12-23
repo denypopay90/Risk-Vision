@@ -7049,14 +7049,14 @@ def render_command_center():
         records,failures=heat_records(str(path),path.stat().st_mtime_ns,heat_indicator,end)
         matrix=[[1,5,10,15,20],[2,6,11,16,21],[3,8,13,18,23],[4,9,14,19,24],[7,12,17,22,25]]
         levels=[[0,0,1,2,4],[0,1,1,3,4],[0,1,2,3,4],[0,1,2,3,4],[1,2,3,4,4]]
-        colors=['#00ad58','#90d24f','#f7e941','#ffb800','#ef4444']
+        colors=['#00e5a0','#91d34e','#f5df39','#ffb500','#ff4567']
         w,h=(180,90) if detail else (65,35); left=150 if detail else 35; top=4
         width=left+5*w+4; height=top+5*h+(38 if detail else 23)
         out=[f'<svg class="cc-risk-map" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">']
         for k in range(5):
             for d in range(5):
                 x=left+d*w; y=top+(4-k)*h; level=levels[k][d]
-                out.append(f'<rect x="{x}" y="{y}" width="{w-1}" height="{h-1}" fill="{colors[level]}"/><text x="{x+w/2}" y="{y+(13 if detail else 9)}" text-anchor="middle" font-size="{12 if detail else 11}" font-weight="bold" fill="{"white" if level==4 else "#19344c"}">{matrix[k][d]}</text>')
+                out.append(f'<rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="4" fill="{colors[level]}" fill-opacity=".13" stroke="{colors[level]}" stroke-width=".9" stroke-opacity=".85"/><text x="{x+w/2}" y="{y+(13 if detail else 9)}" text-anchor="middle" font-size="{12 if detail else 11}" font-weight="bold" fill="{colors[level]}">{matrix[k][d]}</text>')
                 group=[v for v in records if v[1]['likelihood']==k+1 and v[1]['impact']==d+1 and (detail or v[0]!='Nasional')]
                 cols=min(5 if detail else 8,max(1,len(group))); rows=(len(group)+cols-1)//cols
                 for i,(r,risk,proj) in enumerate(group):
@@ -7064,7 +7064,7 @@ def render_command_center():
                     tip=escape(f'{r} | Skala {risk["score"]} | Probabilitas {pct(risk["probability"])} | Eksposur {money(risk["exposure"])} miliar | Proyeksi {money(proj)} miliar')
                     if detail:
                         label=escape(r); fs=min(9, (w/cols-3)/max(len(r),1)*1.7); out.append(f'<g><title>{tip}</title><rect x="{cx-w/cols/2+1}" y="{cy-5}" width="{w/cols-2}" height="10" fill="white"/><text x="{cx}" y="{cy+2.8}" text-anchor="middle" font-size="{fs}" fill="#102438">{label}</text></g>')
-                    else: out.append(f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="white" stroke="#17344a" stroke-width=".5"><title>{tip}</title></circle>')
+                    else: out.append(f'<circle cx="{cx}" cy="{cy}" r="2.4" fill="{colors[level]}" stroke="{colors[level]}" stroke-width=".4" style="filter:drop-shadow(0 0 2px {colors[level]})"><title>{tip}</title></circle>')
         for i,label in enumerate(['Sangat Rendah','Rendah','Moderat','Tinggi','Sangat Tinggi'] if detail else ['1','2','3','4','5']): out.append(f'<text x="{left+(i+.5)*w}" y="{top+5*h+12}" fill="#dceaf5" font-size="{10 if detail else 10}" text-anchor="middle">{label}</text>')
         for i,label in enumerate(['Hampir Pasti Terjadi','Sangat Mungkin Terjadi','Bisa Terjadi','Jarang Terjadi','Sangat Jarang Terjadi'] if detail else ['5','4','3','2','1']): out.append(f'<text x="{left-5}" y="{top+(i+.5)*h}" fill="#dceaf5" font-size="{10 if detail else 10}" text-anchor="end">{label}</text>')
         out.append(f'<text x="{left+2.5*w}" y="{height-3}" fill="#dceaf5" font-size="{11 if detail else 8}" text-anchor="middle">TINGKAT DAMPAK</text><text transform="translate(9 {top+2.5*h}) rotate(-90)" fill="#dceaf5" font-size="{11 if detail else 8}" text-anchor="middle">TINGKAT KEMUNGKINAN</text></svg>')
@@ -7105,7 +7105,7 @@ def render_command_center():
         for x in np.linspace(xmin,xmax,min(5,int(dx)+1)): svg.append(f'<text x="{X(x):.1f}" y="160" text-anchor="middle">{int(round(x))}</text>')
         svg.append('<g class="cc-wipe-traces">')
         for label,x,y,color,dash in clean:
-            pts=' '.join(f'{X(a):.1f},{Y(b):.1f}' for a,b in zip(x,y) if np.isfinite(a) and np.isfinite(b)); dashattr='stroke-dasharray="6 4"' if dash else ''; svg.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="3" {dashattr}/>' + (f'<circle class="cc-pulse" cx="{X(x[np.isfinite(x)&np.isfinite(y)][-1]):.1f}" cy="{Y(y[np.isfinite(x)&np.isfinite(y)][-1]):.1f}" r="3" fill="{color}"/>' if dash and intersection is None and np.any(np.isfinite(x)&np.isfinite(y)) else '') + f'')
+            pts=' '.join(f'{X(a):.1f},{Y(b):.1f}' for a,b in zip(x,y) if np.isfinite(a) and np.isfinite(b)); dashattr=('stroke-dasharray="6 4" class="cc-moving-trend"' if intersection is not None or label.endswith(" regresi") else 'stroke-dasharray="6 4"') if dash else ''; svg.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="3" {dashattr}/>' + (f'<circle class="cc-pulse" cx="{X(x[np.isfinite(x)&np.isfinite(y)][-1]):.1f}" cy="{Y(y[np.isfinite(x)&np.isfinite(y)][-1]):.1f}" r="3" fill="{color}"/>' if dash and intersection is None and np.any(np.isfinite(x)&np.isfinite(y)) else '') + f'')
         svg.append("</g>")
         for label,x,y,color,dash in clean:
             for a,b in zip(x,y):
@@ -7197,15 +7197,13 @@ def render_command_center():
             out.append('<tr><td>'+escape(str(r))+'</td>')
             for n in [12,6,3]:
                 v=row[n]; bad=v>0 if k not in list(regional_cfg)[:3] else v<0
-                # Match Performance Trend Analysis: symmetric scale around zero.
                 finite=np.abs(d_all.to_numpy(dtype=float))
-                span=float(np.nanmax(finite)) if np.isfinite(finite).any() else 1.0
+                span=float(finite[np.isfinite(finite)].max()) if np.isfinite(finite).any() else 1.0
                 t=min(abs(v)/max(span,1e-12),1) if np.isfinite(v) else 0
-                neutral=(242,242,242); mid=(255,133,133) if bad else (105,233,154); end_color=(255,23,68) if bad else (0,200,83)
-                lo,hi,f=(neutral,mid,t/.3) if t<=.3 else (mid,end_color,(t-.3)/.7)
-                color='#31495a' if not np.isfinite(v) else 'rgb(%d,%d,%d)'%tuple(round(a+(b-a)*f) for a,b in zip(lo,hi))
-                ink='#ffffff' if not np.isfinite(v) else '#10283b'
-                out.append(f'<td title="{escape(str(r))} • {n} bulan: {pct(v)}" style="background:{color};color:{ink}">{pct(v)}</td>')
+                lo,hi=((142,22,48),(255,23,68)) if bad else ((0,105,73),(0,230,150))
+                color='#31495a' if not np.isfinite(v) or v==0 else 'rgb(%d,%d,%d)'%tuple(round(a+(b-a)*t) for a,b in zip(lo,hi))
+                ink='#ffffff'
+                out.append(f'<td title="{escape(str(r))} • {n} bulan: {pct(v)}" style="--pill-color:{color};--pill-ink:{ink}"><span class="cc-trend-pill">{pct(v)}</span></td>')
             out.append('</tr>')
         return '<div class="cc-trend-scroll">'+''.join(out)+'</table></div>'
     def contribution(k):
@@ -7274,31 +7272,34 @@ def render_command_center():
             else:
                 a=region_data(exposure)[exposure_region].reindex(pd.period_range(f'{cutoff.year}-01',cutoff,freq='M')).sum(min_count=cutoff.month)
                 t=float(target.loc[exposure_region,regional_cfg[exposure]])*weights(cfg[exposure][1])[:cutoff.month].sum()
-        gap=a-t; bad=gap>0 if exposure=='Biaya Klaim' else gap<0
-        color=('#ff4567' if bad else '#00e5a0') if np.isfinite(gap) else '#71879a'
+        gap=a-t
+        adverse=max(0,gap if exposure=='Biaya Klaim' else -gap) if np.isfinite(gap) else np.nan
         value=money(gap)+' miliar' if np.isfinite(gap) else '—'
-        thresholds=''
         strategy=book.get('Strategi Risiko',pd.DataFrame())
         rows=strategy.loc[pd.to_numeric(strategy['Tahun'],errors='coerce').eq(year)] if 'Tahun' in strategy else pd.DataFrame()
-        limit=pd.to_numeric(rows['Risk Limit'],errors='coerce').iloc[0] if len(rows)==1 and 'Risk Limit' in rows else np.nan
+        def threshold(label):
+            return pd.to_numeric(rows[label],errors='coerce').iloc[0] if len(rows)==1 and label in rows else np.nan
+        limit,appetite,tolerance=threshold('Risk Limit'),threshold('Risk Appetite'),threshold('Risk Tolerance')
+        valid=np.isfinite(limit) and np.isfinite(appetite) and 0<limit<appetite
+        status='unknown'
+        if valid and np.isfinite(adverse):
+            status='green' if adverse<limit else 'yellow' if adverse<=appetite else 'red'
+        color={'green':'#00e5a0','yellow':'#ffe047','red':'#ff4567','unknown':'#71879a'}[status]
         meter=''
-        if np.isfinite(limit) and limit>0 and np.isfinite(gap):
-            adverse=max(0,gap if exposure=='Biaya Klaim' else -gap)
-            scale=max(limit*1.25,adverse*1.08)
-            fill=304*adverse/scale; marker=8+304*limit/scale
-            meter=f'<svg class="cc-risk-meter" viewBox="0 0 320 43" role="img" aria-label="Deviasi merugikan {money(adverse)} miliar; Risk Limit perusahaan {money(limit)} miliar, referensi saja"><title>Risk Limit perusahaan: {money(limit)} miliar. Pembanding referensi, bukan batas indikator atau wilayah.</title><rect x="8" y="8" width="304" height="9" rx="4" fill="#294358"/><rect x="8" y="8" width="{fill:.2f}" height="9" rx="4" fill="{color}"/><line x1="{marker:.2f}" y1="3" x2="{marker:.2f}" y2="23" stroke="#fff" stroke-width="2"/><text x="{min(265,max(55,marker)):.2f}" y="36" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Limit (referensi)</text></svg>'
+        if valid and np.isfinite(adverse) and np.isfinite(tolerance) and tolerance>appetite:
+            scale=tolerance
+            fill=304*min(adverse/scale,1); marker=8+304*limit/scale; marker2=8+304*appetite/scale
+            meter=f'<svg class="cc-risk-meter" viewBox="0 0 320 43" role="img" aria-label="Deviasi merugikan {money(adverse)} miliar; Risk Limit {money(limit)} miliar; Risk Appetite {money(appetite)} miliar; Risk Tolerance {money(tolerance)} miliar"><title>Batas risiko perusahaan sebagai referensi, bukan batas indikator atau wilayah. Batang dibatasi pada Risk Tolerance; nominal aktual tetap ditampilkan.</title><rect x="8" y="8" width="304" height="9" rx="4" fill="#294358"/><rect x="8" y="8" width="{fill:.2f}" height="9" rx="4" fill="{color}"/><line x1="{marker:.2f}" y1="3" x2="{marker:.2f}" y2="23" stroke="#fff" stroke-width="2"/><line x1="{marker2:.2f}" y1="3" x2="{marker2:.2f}" y2="23" stroke="#fff" stroke-width="2"/><line x1="312" y1="3" x2="312" y2="23" stroke="#fff" stroke-width="2"/><text x="{max(28,marker):.2f}" y="31" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Limit</text><text x="{marker2:.2f}" y="42" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Appetite</text><text x="312" y="31" font-size="10" fill="#c3d9e9" text-anchor="end">Risk Tolerance</text></svg>'
         else:
-            meter='<div class="cc-unit">Risk Limit tidak tersedia</div>'
+            meter='<div class="cc-unit">Data batas risiko atau deviasi tidak tersedia</div>'
+        thresholds=''
         if screen=='diagnostic':
-            strategy=book.get('Strategi Risiko',pd.DataFrame())
-            rows=strategy.loc[pd.to_numeric(strategy['Tahun'],errors='coerce').eq(year)] if 'Tahun' in strategy else pd.DataFrame()
             items=[]
-            for label in ('Risk Limit','Risk Appetite'):
-                amount=pd.to_numeric(rows[label],errors='coerce').iloc[0] if len(rows)==1 and label in rows else np.nan
+            for label,amount in (('Risk Limit',limit),('Risk Appetite',appetite),('Risk Tolerance',tolerance)):
                 display=money(amount)+' miliar' if np.isfinite(amount) else '—'
                 items.append(f'<div><span>{label} {year}</span><b>{display}</b></div>')
-            thresholds='<div class="cc-risk-thresholds">'+''.join(items)+'</div><div class="cc-unit">Batas risiko perusahaan (nasional)</div>'
-        return f'<div class="cc-exposure"><strong style="color:{color}">{value}</strong><div class="cc-unit">Deviasi terhadap target siklikal</div>{meter}{thresholds}</div>' 
+            thresholds='<div class="cc-risk-thresholds">'+''.join(items)+'</div><div class="cc-unit">Batas risiko perusahaan (nasional, referensi)</div>'
+        return f'<div class="cc-exposure"><strong class="cc-risk-value cc-risk-{status}" style="color:{color}">{value}</strong><div class="cc-unit">Deviasi terhadap target</div>{meter}{thresholds}</div>'
     def exposure_panel():
         return f'<div class="cc-panel cc-selectable cc-exposure-panel"><div class="cc-panel-heading"><a href="{link("diagnostic")}" target="_self">Risk Exposure ↗</a>{cc_help("Risk Exposure")}<div class="cc-pickers">{selector("exposure",exposure_options,exposure,screen)}{selector("exposure_region",exposure_regions,exposure_region,screen) if len(exposure_regions)>1 else ""}</div></div>{exposure_body()}</div>'
     def prediction(interactive=False, safety_mode=False):
@@ -7420,6 +7421,9 @@ def render_command_center():
     .cc-panel:hover{border-color:#00d9ff;box-shadow:inset 0 0 14px #00d9ff12,0 0 8px #00d9ff35}
     .cc-bar i{background:#203c51;border-radius:2px}.cc-bar b{border-radius:2px;box-shadow:0 0 7px currentColor;background-image:linear-gradient(90deg,#0003,transparent)!important}
     .cc-bar b[style*='#ff4567']{color:#ff4567}.cc-bar b[style*='#00e5a0']{color:#00e5a0}
+    @keyframes ccTrendFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-10}}
+    .cc-moving-trend{animation:ccTrendFlow 1.2s linear infinite}
+    @media(prefers-reduced-motion:reduce){.cc-moving-trend{animation:none!important}}
     .cc-wipe-traces polyline{filter:drop-shadow(0 0 3px currentColor);stroke-linejoin:round;stroke-linecap:round}
     .cc-wipe-traces polyline[stroke='#00d9ff']{color:#00d9ff}.cc-wipe-traces polyline[stroke='#ff4567']{color:#ff4567}.cc-wipe-traces polyline[stroke='#00e5a0']{color:#00e5a0}
     .cc-pulse{filter:drop-shadow(0 0 5px #a5f3ff)}.cc-heart{filter:drop-shadow(0 0 8px #00d9ff)}
@@ -7433,7 +7437,7 @@ def render_command_center():
     if screen=='diagnostic':
         css += '<style>.cc-diagnostic .cc-exposure-panel h3{flex-wrap:wrap;overflow:visible}.cc-diagnostic .cc-exposure-panel .cc-pickers{flex:1;gap:.65cqw;justify-content:flex-end;overflow:visible}.cc-diagnostic .cc-exposure-panel .cc-picker{font-size:1.15cqw}.cc-diagnostic .cc-exposure-panel .cc-picker summary{background:#20465f;border:1px solid #52758d;border-radius:5px;padding:.45cqw .65cqw;color:#fff;max-width:18cqw;min-width:7cqw}.cc-diagnostic .cc-exposure-panel .cc-picker>div{min-width:12cqw;max-height:55vh;padding:.35cqw}.cc-diagnostic .cc-exposure-panel .cc-picker a{padding:.45cqw .6cqw}.cc-diagnostic .cc-exposure-panel{overflow:visible!important;position:relative;z-index:3}</style>'
     if screen=='diagnostic':
-        css += '<style>.cc-risk-thresholds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw;width:88%;margin-top:2cqw}.cc-risk-thresholds>div{border:1px solid #28516b;border-radius:6px;padding:1cqw .5cqw;background:#102a40;display:flex;flex-direction:column;gap:.4cqw}.cc-risk-thresholds span{font-size:1.05cqw;color:#c2d9e9}.cc-risk-thresholds b{font-size:1.65cqw;color:#f4fbff}</style>'
+        css += '<style>.cc-risk-thresholds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw;width:88%;margin-top:2cqw}.cc-risk-thresholds>div{border:1px solid #28516b;border-radius:6px;padding:1cqw .5cqw;background:#102a40;display:flex;flex-direction:column;gap:.4cqw}.cc-risk-thresholds span{font-size:1.05cqw;color:#c2d9e9}.cc-risk-thresholds b{font-size:1.65cqw;color:#f4fbff}</style>'
     css += '<style>.cc-prob-item{background:rgba(17,43,62,.65);border-radius:5px;padding:.2cqw;overflow:hidden}.cc-gauge{display:block;width:min(100%,8.2cqw);height:auto;max-height:80%;min-height:0;flex-shrink:1}.cc-gauge-lit{filter:drop-shadow(0 0 3px var(--gauge-color))}.cc-performance .cc-gauge{width:min(100%,17cqw)}.cc-risk-meter{width:85%;max-width:24cqw;display:block;flex-shrink:1;min-height:0}.cc-executive .cc-risk-meter{width:90%;max-height:2.5cqw}.cc-executive .cc-exposure{min-height:0;gap:.05cqw}.cc-diagnostic .cc-risk-meter{max-width:32cqw}</style>'
     css += '<style>@keyframes cc-prob-pulse{0%,100%{opacity:1}50%{opacity:.28}}@media(prefers-reduced-motion:reduce){.cc-prob-value{animation:none!important}}</style>'
     css += '<style>.cc-prob-link{color:#dceaf5!important;text-decoration:none!important;cursor:pointer}.cc-prob-link:hover,.cc-prob-link:focus{color:#58def5!important;text-decoration:underline!important}</style>'
@@ -7453,29 +7457,43 @@ def render_command_center():
     .cc-executive>.cc-panel:nth-child(6) .cc-panel-heading{font-size:.85cqw}.cc-executive>.cc-panel:nth-child(6) .cc-panel-heading>a{white-space:normal;overflow:visible;flex:1 1 auto}.cc-executive .cc-exposure-panel .cc-panel-heading{font-size:1cqw}
     .cc-diagnostic .cc-panel-heading .cc-picker{font-size:1.15cqw}.cc-heatmap .cc-panel-heading .cc-picker{font-size:1.1cqw}
     </style>"""
-    html=css+f'<div class="cc-stage"><div class="cc-board"><div class="cc-head"><img src="data:image/png;base64,{_JR_LOGO}" alt="Jasa Raharja"><h2>{("RISK VISION" if screen=="executive" else names[screen].upper())}</h2><span>Periode {end}<br>Nominal miliar rupiah</span></div>{nav_html}<div class="cc-cards">{"".join(cards)}</div><div class="cc-panels cc-{screen}">{"".join(panels)}</div><div class="cc-foot"><span>{sustain_link}</span><span>RISK VISION • DIVISI MANAJEMEN RISIKO</span></div></div></div>'
+    css += """<style>
+    .cc-board .cc-trend-table{border-collapse:separate!important;border-spacing:.22cqw .12cqw!important;border:0!important;background:transparent!important}
+    .cc-board .cc-trend-table tr,.cc-board .cc-trend-table td,.cc-board .cc-trend-table th{border:0!important;background:transparent!important;box-shadow:none!important}
+    .cc-board .cc-trend-table td:not(:first-child){padding:0 .10cqw!important;text-align:center}
+    .cc-board .cc-trend-pill{display:block;border-radius:999px;padding:.16cqw .12cqw;background:var(--pill-color);border:1px solid color-mix(in srgb,var(--pill-color) 85%,white);color:#fff;text-shadow:0 1px 2px #10283b;font-weight:600;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .cc-board .cc-trend-table th{color:#c2d9e9!important}.cc-board .cc-trend-table td:first-child{color:#e5f1fa!important}
+    .cc-head h2 .cc-forward{display:block;font-size:.55em;font-weight:400;letter-spacing:.12em;text-transform:none;color:#a8c8db;margin-top:.22em;line-height:1.1}
+    </style>"""
+    css += '<style>@keyframes cc-risk-pulse{0%,100%{opacity:1}50%{opacity:.3}}.cc-risk-value.cc-risk-red{animation:cc-risk-pulse 1s ease-in-out infinite}.cc-risk-value.cc-risk-yellow{animation:cc-risk-pulse 3s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.cc-risk-value{animation:none!important}}</style>'
+    head_title = 'RISK VISION<span class="cc-forward">Forward Looking</span>' if screen=='executive' else names[screen].upper()
+    html=css+f'<div class="cc-stage"><div class="cc-board"><div class="cc-head"><img src="data:image/png;base64,{_JR_LOGO}" alt="Jasa Raharja"><h2>{head_title}</h2><span>Periode {end}<br>Nominal miliar rupiah</span></div>{nav_html}<div class="cc-cards">{"".join(cards)}</div><div class="cc-panels cc-{screen}">{"".join(panels)}</div><div class="cc-foot"><span>{sustain_link}</span><span>RISK VISION • DIVISI MANAJEMEN RISIKO</span></div></div></div>'
     st.markdown(html.replace("\n", " "),unsafe_allow_html=True)
     if screen=='heatmap':
         import plotly.graph_objects as go
         records,failures=heat_records(str(path),path.stat().st_mtime_ns,heat_indicator,end)
         matrix=[[1,5,10,15,20],[2,6,11,16,21],[3,8,13,18,23],[4,9,14,19,24],[7,12,17,22,25]]
         levels=[[0,0,1,2,4],[0,1,1,3,4],[0,1,2,3,4],[0,1,2,3,4],[1,2,3,4,4]]
-        colors=['#00ad58','#90d24f','#f7e941','#ffb800','#ef4444']
+        colors=['#00e5a0','#91d34e','#f5df39','#ffb500','#ff4567']
         fig=go.Figure()
         for k in range(5):
             for d in range(5):
-                fig.add_shape(type='rect',x0=d+.5,x1=d+1.5,y0=k+.5,y1=k+1.5,fillcolor=colors[levels[k][d]],line=dict(color='#102438',width=2),layer='below')
+                c=colors[levels[k][d]]; rgb=tuple(int(c[i:i+2],16) for i in (1,3,5))
+                x0,x1,y0,y1=d+.52,d+1.48,k+.53,k+1.47
+                r=.045
+                path_shape=f'M {x0+r},{y0} L {x1-r},{y0} Q {x1},{y0} {x1},{y0+r} L {x1},{y1-r} Q {x1},{y1} {x1-r},{y1} L {x0+r},{y1} Q {x0},{y1} {x0},{y1-r} L {x0},{y0+r} Q {x0},{y0} {x0+r},{y0} Z'
+                fig.add_shape(type='path',path=path_shape,fillcolor=f'rgba({rgb[0]},{rgb[1]},{rgb[2]},0.13)',line=dict(color=c,width=1.5),layer='below')
         short={'DKI Jakarta':'Jakarta','Jawa Timur':'Jatim','Jawa Tengah':'Jateng','Jawa Barat':'Jabar','Sumatera Utara':'Sumut','Sumatera Selatan':'Sumsel','Sumatera Barat':'Sumbar','Kalimantan Timur':'Kaltim','Kalimantan Selatan':'Kalsel','Kalimantan Tengah':'Kalteng','Kalimantan Barat':'Kalbar','Sulawesi Selatan':'Sulsel','Sulawesi Utara':'Sulut','Sulawesi Tengah':'Sulteng','Sulawesi Tenggara':'Sultra','Nusa Tenggara Barat':'NTB','Nusa Tenggara Timur':'NTT','Kepulauan Riau':'Kepri','Bangka Belitung':'Babel','Yogyakarta':'DIY'}
         for k in range(5):
             for d in range(5):
-                fig.add_annotation(x=d+1,y=k+1.38,text=f'<b>{matrix[k][d]}</b>',showarrow=False,font=dict(size=16,color='white' if levels[k][d]==4 else '#102438'))
+                fig.add_annotation(x=d+1,y=k+1.38,text=f'<b>{matrix[k][d]}</b>',showarrow=False,font=dict(size=16,color=colors[levels[k][d]]))
                 group=[v for v in records if v[1]['likelihood']==k+1 and v[1]['impact']==d+1]
                 cols=min(5,max(1,len(group))); rows=max(1,(len(group)+cols-1)//cols)
                 for i,(r,risk,proj) in enumerate(group):
                     x=d+.5+(i%cols+.5)/cols; y=k+1.25-(i//cols+.5)*.68/rows
                     label=short.get(r,r)
                     tip=f'{r}<br>Skala {risk["score"]}<br>Probabilitas {pct(risk["probability"])}<br>Eksposur {money(risk["exposure"])} miliar<br>Proyeksi {money(proj)} miliar'
-                    fig.add_annotation(x=x,y=y,text=escape(label),showarrow=False,bgcolor='white',borderpad=1,font=dict(size=10,color='#102438'),captureevents=False)
+                    fig.add_annotation(x=x,y=y,text=escape(label),showarrow=False,bgcolor='#102438',bordercolor=colors[levels[k][d]],borderwidth=1,borderpad=1,font=dict(size=10,color='#e6f0fa'),captureevents=False)
                     fig.add_trace(go.Scatter(x=[x],y=[y],mode='markers',marker=dict(size=20,color='rgba(0,0,0,0.01)'),hovertext=[tip],hovertemplate='%{hovertext}<extra></extra>',showlegend=False))
         fig.update_layout(autosize=True,paper_bgcolor='#102438',plot_bgcolor='#102438',font=dict(color='#e6f0fa',family='Barlow, Arial',size=14),margin=dict(l=155,r=24,t=28,b=65),hoverlabel=dict(bgcolor='#102438',font_color='white'),dragmode='zoom')
         fig.update_xaxes(range=[.5,5.5],autorange=False,tickvals=list(range(1,6)),ticktext=['1 · Sangat Rendah','2 · Rendah','3 · Moderat','4 · Tinggi','5 · Sangat Tinggi'],title='TINGKAT DAMPAK',showgrid=False,zeroline=False,tickfont=dict(color='#e6f0fa',size=13))
