@@ -6877,7 +6877,7 @@ def render_command_center():
         return f'<span class="cc-help" tabindex="0" title="{escape(msg,quote=True)}" aria-label="{escape(msg,quote=True)}">?</span>' if msg else ''
     def selectable_panel(title,body,dest,key,options,value):
         region_picker=region_control(key)
-        return f'<div class="cc-panel cc-selectable"><h3><a href="{link(dest)}" target="_self">{escape(title)} ↗</a>{cc_help(title)}<span class="cc-pickers">{selector(key,options,value,screen)}{region_picker}</span></h3>{body}</div>'
+        return f'<div class="cc-panel cc-selectable"><div class="cc-panel-heading"><a href="{link(dest)}" target="_self">{escape(title)} ↗</a>{cc_help(title)}<div class="cc-pickers">{selector(key,options,value,screen)}{region_picker}</div></div>{body}</div>'
     def region_control(key):
         regions,region=(fin_regions,fin_region) if key=='fin' else (saf_regions,saf_region) if key=='saf' else ([],None)
         return selector(key+'_region',regions,region,screen) if len(regions)>1 else '' 
@@ -7299,7 +7299,7 @@ def render_command_center():
             thresholds='<div class="cc-risk-thresholds">'+''.join(items)+'</div><div class="cc-unit">Batas risiko perusahaan (nasional)</div>'
         return f'<div class="cc-exposure"><strong style="color:{color}">{value}</strong><div class="cc-unit">Deviasi terhadap target siklikal</div>{meter}{thresholds}</div>' 
     def exposure_panel():
-        return f'<div class="cc-panel cc-selectable cc-exposure-panel"><h3><a href="{link("diagnostic")}" target="_self">Risk Exposure ↗</a>{cc_help("Risk Exposure")}<span class="cc-pickers">{selector("exposure",exposure_options,exposure,screen)}{selector("exposure_region",exposure_regions,exposure_region,screen) if len(exposure_regions)>1 else ""}</span></h3>{exposure_body()}</div>'
+        return f'<div class="cc-panel cc-selectable cc-exposure-panel"><div class="cc-panel-heading"><a href="{link("diagnostic")}" target="_self">Risk Exposure ↗</a>{cc_help("Risk Exposure")}<div class="cc-pickers">{selector("exposure",exposure_options,exposure,screen)}{selector("exposure_region",exposure_regions,exposure_region,screen) if len(exposure_regions)>1 else ""}</div></div>{exposure_body()}</div>'
     def prediction(interactive=False, safety_mode=False):
         import ast,inspect,warnings
         from statsmodels.tsa.holtwinters import ExponentialSmoothing
@@ -7343,7 +7343,7 @@ def render_command_center():
         cards=[]
         key='saf' if screen=='safety' else 'fin'
         options,value=(safety,saf) if key=='saf' else (financial,fin)
-        panels=[f'<div class="cc-panel cc-selectable"><h3><span>Realisasi dan proyeksi{cc_help("Realisasi dan proyeksi")}</span><span class="cc-pickers"><span class="cc-unit">Indikator</span>{selector(key,options,value,screen)}{region_control(key)}</span></h3>{prediction(safety_mode=screen=="safety")}</div>']
+        panels=[f'<div class="cc-panel cc-selectable"><div class="cc-panel-heading"><span>Realisasi dan proyeksi{cc_help("Realisasi dan proyeksi")}</span><div class="cc-pickers"><span class="cc-unit">Indikator</span>{selector(key,options,value,screen)}{region_control(key)}</div></div>{prediction(safety_mode=screen=="safety")}</div>']
     elif screen=='heatmap':
         cards=[]; panels=[selectable_panel('Risk Heatmap Ketidaktercapaian','<div class="cc-unit">Arahkan kursor pada wilayah untuk melihat rincian risiko.</div>','heatmap','heat_indicator',heat_options,heat_indicator)]
     elif screen=='performance':
@@ -7443,6 +7443,14 @@ def render_command_center():
     if screen!='executive':
         sustain_link += f'<a class="cc-back" href="{link("executive")}" target="_self" title="Kembali ke dashboard utama">← Back</a>'
     css += '<style>.cc-foot>span:first-child{display:flex;align-items:center;gap:8px}.cc-back{color:#a6bdce!important;text-decoration:none!important;border:1px solid #456579;border-radius:12px;padding:2px 9px;font-size:12px;line-height:18px}.cc-back:hover{background:#256180;color:white!important}</style>'
+    css += """<style>
+    .cc-board .cc-panel-heading{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:.25cqw;margin:0 0 .5cqw;font-weight:800;text-transform:uppercase;font-size:1.15cqw;line-height:1.1;color:#fff;flex-shrink:0;min-width:0}
+    .cc-board .cc-panel-heading>a,.cc-board .cc-panel h3>a{color:#fff!important;text-decoration:none!important;white-space:nowrap;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+    .cc-board .cc-panel-heading .cc-pickers{display:flex!important;flex-flow:row nowrap!important;align-items:center;justify-content:flex-end;margin-left:auto;flex:0 1 auto;min-width:0;gap:.25cqw}
+    .cc-board .cc-panel-heading .cc-picker{min-width:0;flex:0 1 auto}.cc-board .cc-panel-heading .cc-picker summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cc-executive>.cc-panel:nth-child(6) .cc-panel-heading{font-size:.85cqw}.cc-executive>.cc-panel:nth-child(6) .cc-panel-heading>a{white-space:normal;overflow:visible;flex:1 1 auto}.cc-executive .cc-exposure-panel .cc-panel-heading{font-size:1cqw}
+    .cc-diagnostic .cc-panel-heading .cc-picker{font-size:1.15cqw}.cc-heatmap .cc-panel-heading .cc-picker{font-size:1.1cqw}
+    </style>"""
     html=css+f'<div class="cc-stage"><div class="cc-board"><div class="cc-head"><img src="data:image/png;base64,{_JR_LOGO}" alt="Jasa Raharja"><h2>{("RISK VISION" if screen=="executive" else names[screen].upper())}</h2><span>Periode {end}<br>Nominal miliar rupiah</span></div>{nav_html}<div class="cc-cards">{"".join(cards)}</div><div class="cc-panels cc-{screen}">{"".join(panels)}</div><div class="cc-foot"><span>{sustain_link}</span><span>RISK VISION • DIVISI MANAJEMEN RISIKO</span></div></div></div>'
     st.markdown(html.replace("\n", " "),unsafe_allow_html=True)
     if screen=='heatmap':
