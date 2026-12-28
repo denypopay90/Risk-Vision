@@ -336,8 +336,8 @@ st.markdown("""
 
 
 /* Ikon tabrakan kendaraan pada menu Analisis Laka (gambar referensi pengguna). */
-.st-key-rv_nav_button_5 button {display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;}
-.st-key-rv_nav_button_5 button::before {content:"";display:inline-block;flex:0 0 34px;width:34px;height:30px;background-image:url("data:image/png;base64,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");background-size:contain;background-position:center;background-repeat:no-repeat;}
+.st-key-rv_nav_button_laka button {display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;}
+.st-key-rv_nav_button_laka button::before {content:"";display:inline-block;flex:0 0 34px;width:34px;height:30px;background-image:url("data:image/png;base64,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");background-size:contain;background-position:center;background-repeat:no-repeat;}
 </style>
 """,unsafe_allow_html=True)
 
@@ -351,7 +351,10 @@ PAGES = [
     "Analisis Laka",
     "🧭  Risk Heatmap",
     "📉  Financial Sustainability",
+    "📝  Executive Intelligence",
 ]
+# Pertahankan nomor menu lama untuk tautan dari dasbor dan sesi yang sudah aktif.
+RV_EXECUTIVE_PAGE = len(PAGES) - 1
 # Logo disimpan sebagai file gambar agar kode Python tidak dipenuhi teks base64.
 EMBEDDED_LOGO_BASE64 = (
     "iVBORw0KGgoAAAANSUhEUgAACAUAAAK/CAYAAAAbYuaaAAEAAElEQVR42uz9ebhl2XnXef7etc+NIScpU0rNwrY8YDIxxhbGaqogZTC2cZmCpj"
@@ -5847,6 +5850,9 @@ if st.query_params.get("rv_command") in ("revenue_analysis", "claim_analysis"):
         st.session_state.rv_jenis_klaim = "Total Klaim 33 + 34"
     st.query_params.pop("rv_command", None)
     st.query_params.pop("rv_indicator", None)
+elif st.query_params.get("rv_command") == "executive_intelligence":
+    st.session_state.rv_selected_page = RV_EXECUTIVE_PAGE
+    st.query_params.pop("rv_command", None)
 elif st.query_params.get("rv_command") == "exit":
     st.session_state.rv_selected_page = 1
     st.query_params.pop("rv_command", None)
@@ -5861,7 +5867,7 @@ with st.sidebar:
     for i, page_name in enumerate(PAGES):
         if st.button(
             page_name,
-            key=f"rv_nav_button_{i}",
+            key="rv_nav_button_laka" if page_name == "Analisis Laka" else f"rv_nav_button_{i}",
             type="primary" if st.session_state.rv_selected_page == i else "secondary",
             use_container_width=True,
         ):
@@ -5884,6 +5890,9 @@ MODULE_SOURCES = ['"""\nMODUL 1 — FORECASTING\nMengelola input data historis, 
 
 def render_page(index: int) -> None:
     """Menjalankan kode modul sesuai menu dengan ruang variabel terpisah."""
+    if index == RV_EXECUTIVE_PAGE:
+        render_command_center(executive=True)
+        return
     if index == 0:
         render_command_center()
         return
@@ -6793,7 +6802,7 @@ def render_sustainability():
     if tab=='Regresi Linear': st.caption('Ekstrapolasi linear bersifat indikatif; perubahan regulasi, inflasi dan struktur bisnis tidak dimodelkan. Selisih pendapatan dan biaya bukan proyeksi laba bersih atau solvabilitas.')
 
 
-def render_command_center():
+def render_command_center(*, executive=False):
     import pandas as pd
     import numpy as np
     import re
@@ -6807,19 +6816,38 @@ def render_command_center():
     def load_cc(path, modified):
         return pd.read_excel(path,sheet_name=None)
     try: book=load_cc(str(path),path.stat().st_mtime_ns)
-    except Exception as exc: st.error(f'Basis data Dashboard Monitoring tidak tersedia: {exc}'); return
+    except Exception as exc:
+        st.error(f"Basis data Risk Vision tidak tersedia: {exc}")
+        return
     def series(sheet,col=None):
         if sheet not in book: return pd.Series(dtype=float,index=pd.PeriodIndex([],freq='M'))
         d=book[sheet]; dates=pd.to_datetime(d.iloc[:,0],errors='coerce').dt.to_period('M'); v=pd.to_numeric(d[col] if col else d.iloc[:,1],errors='coerce'); return pd.Series(v.values,index=dates).dropna().loc[lambda x:x.index.notna()].groupby(level=0).last().sort_index()
     end=series('Total Penerimaan').index.max()
     if pd.isna(end): st.error('Periode penerimaan tidak tersedia.'); return
     year=end.year; month=end.month
-    lhu=book['LHU sd bulan berjalan'].set_index('Komponen'); cyc=book['Target Siklikal']; target=book['Target'].set_index('Wilayah')
+    if executive:
+        lhu = (book['LHU sd bulan berjalan'].set_index('Komponen')
+               if 'Komponen' in book.get('LHU sd bulan berjalan', ()) else pd.DataFrame())
+        cyc = book.get('Target Siklikal', pd.DataFrame())
+    else:
+        lhu=book['LHU sd bulan berjalan'].set_index('Komponen'); cyc=book['Target Siklikal']
+    target = (book['Target'].set_index('Wilayah') if not executive or 'Wilayah' in book.get('Target', ())
+              else pd.DataFrame())
     cfg={'Total Penerimaan':('Total Penerimaan','A. Pendapatan Total','Total Penerimaan'),'Total Biaya':('Total Biaya','B. Biaya Total','Total Biaya'),'Biaya Klaim':('Klaim 33 & 34','Total Klaim Bruto','Data Klaim Total'),'Laba Bersih':('Laba Bersih','Laba/Rugi Setelah Pajak','Laba'),'Investasi':('Investasi','Pendapatan Investasi','Investasi'),'Sumbangan Wajib':('S W D K L L J','Sumbangan Wajib (UU 34/1964)','Data SWDKLLJ'),'Iuran Wajib Bus':('IW - Kendaraan Bermotor Umum','IW - Kendaraan Bermotor Umum','Data IWKBU'),'Iuran Wajib Laut':('IW - Kapal Laut','IW - Kapal Laut','Data IWKL'),'Iuran Wajib Udara':('IW - Pesawat Udara','IW - Pesawat Udara','Data IWPU'),'Iuran Wajib Kereta Api':('IW - Kereta Api','IW - Kereta Api','Data IWKA')}
     def weights(label):
         mask=cyc.iloc[:,:4].apply(lambda c:c.astype(str).str.strip().eq(label)).any(axis=1); rows=cyc.loc[mask].iloc[:,4:16].apply(pd.to_numeric,errors='coerce').dropna(); return rows.iloc[0].to_numpy() if len(rows) else np.full(12,np.nan)
     def stats(k):
         label,cl,_=cfg[k]
+        if executive:
+            from numbers import Real
+            if label not in lhu.index or not lhu.index.is_unique:
+                return (np.nan,) * 4
+            row = lhu.loc[label]
+            def read_value(column):
+                v = pd.to_numeric(row.get(column, row.get(str(column), np.nan)), errors='coerce')
+                return float(v) if isinstance(v, Real) and np.isfinite(v) else np.nan
+            a, b, t = (read_value(col) for col in (year, year - 1, f'Anggaran {year}'))
+            return a, b, t, t * weights(cl)[:month].sum()
         try:
             r=lhu.loc[label]; a,b,t=map(float,[r[year],r[year-1],r[f'Anggaran {year}']]); c=t*weights(cl)[:month].sum(); return a,b,t,c
         except (KeyError,ValueError,TypeError): return (np.nan,)*4
@@ -6829,6 +6857,49 @@ def render_command_center():
     def ratio(a,b): return a/b*100 if np.isfinite(b) and b!=0 else np.nan
     def adverse(k):
         a,b,t,c=stats(k); return a>c if k in ['Total Biaya','Biaya Klaim'] else a<c
+    def region_data(k):
+        rows={}
+        for r in target.index:
+            if r=='Nasional' or r not in book[cfg[k][2]].columns: continue
+            z=series(cfg[k][2],r)
+            if k=='Biaya Klaim': z=z.combine_first(series('Data Klaim 33',r)+series('Data Klaim 34',r))
+            rows[r]=z
+        return pd.DataFrame(rows)
+    @st.cache_data(show_spinner=False)
+    def probability_calc(z, cutoff, annual_target, cost):
+        import ast, inspect, warnings
+        if not np.isfinite(annual_target) or annual_target<=0 or z.empty: return np.nan
+        actual=z.reindex(pd.period_range(f'{cutoff.year}-01',cutoff,freq='M')).sum(min_count=cutoff.month)
+        if not np.isfinite(actual): return np.nan
+        if cutoff.month==12: return 100.0 if (actual<=annual_target if cost else actual>=annual_target) else 0.0
+        try:
+            from statsmodels.tsa.holtwinters import ExponentialSmoothing
+            from statsmodels.tsa.statespace.sarimax import SARIMAX
+            node=next(n for n in ast.parse(inspect.getsource(render_anev)).body[0].body if isinstance(n,ast.FunctionDef) and n.name=='predict'); node.decorator_list=[]
+            scope=dict(pd=pd,np=np,ExponentialSmoothing=ExponentialSmoothing,SARIMAX=SARIMAX,warnings=warnings)
+            exec(compile(ast.Module(body=[node],type_ignores=[]),'<predict>','exec'),scope)
+            result=scope['predict'](z,cutoff,True)
+            if result is None: return np.nan
+            f,err,_,_=result; err=np.asarray(err); err=err[np.isfinite(err)]
+            if len(err)<12 or len(f)!=12-cutoff.month: return np.nan
+            sims=actual+np.maximum(np.asarray(f)[None,:]+np.random.default_rng(2026).choice(err,(20000,len(f))),0).sum(axis=1)
+            return float(100*np.mean(sims<=annual_target if cost else sims>=annual_target))
+        except Exception: return np.nan
+    def probability_values():
+        for label,k in [('IWKBU','Iuran Wajib Bus'),('IWKL','Iuran Wajib Laut'),('IWPU','Iuran Wajib Udara'),('IWKA','Iuran Wajib Kereta Api'),('SWDKKLJ','Sumbangan Wajib'),('Biaya Klaim','Biaya Klaim')]:
+            sheet=cfg[k][2]; col='Nasional' if 'Nasional' in book.get(sheet,pd.DataFrame()).columns else None
+            z=series(sheet,col).loc[lambda x:x.index<=end]
+            cutoff=end
+            if k=='Biaya Klaim':
+                z=z.combine_first(series('Data Klaim 33','Nasional')+series('Data Klaim 34','Nasional')).loc[lambda x:x.index<=end]
+                cutoff=z.index.max() if len(z) else end
+            v=probability_calc(z,cutoff,stats(k)[2],k=='Biaya Klaim') if cutoff.year==end.year else np.nan
+            yield label, k, cutoff, v
+
+    if executive:
+        return render_executive_intelligence(
+            end, book, cfg, stats, weights, target, region_data, series
+        )
     from urllib.parse import urlencode
     financial={'Pendapatan dan Biaya':None,'Total Pendapatan':('Total Penerimaan',None),'Total Biaya':('Total Biaya',None),'SWDKLLJ':('Data SWDKLLJ','Nasional'),'IWKBU':('Data IWKBU','Nasional'),'IWKL':('Data IWKL','Nasional'),'Total Klaim 33 + 34':('Data Klaim Total','Nasional'),'Klaim 33':('Data Klaim 33','Nasional'),'Klaim 34':('Data Klaim 34','Nasional'),'IWPU':('Data IWPU',None),'IWKA':('Data IWKA',None),'Investasi':('Investasi',None),'Laba Bersih':('Laba',None)}
     safety={'Jumlah Laka':('Data Laka','Nasional'),**{k:('Data Pelayanan',k) for k in ['Jumlah Korban MD','Jumlah Korban LL','Total Korban MD LL']}}
@@ -7161,14 +7232,6 @@ def render_command_center():
     os=series('OS Klaim'); osval=os.get(end,np.nan); ann,first=annual(); rev=['Sumbangan Wajib','Iuran Wajib Bus','Iuran Wajib Laut','Iuran Wajib Udara','Iuran Wajib Kereta Api']
     regional_cfg={'Sumbangan Wajib':'Target SW 2026','Iuran Wajib Bus':'Target IWKBU 2026','Iuran Wajib Laut':'Target IWKL 2026','Biaya Klaim':'Target Klaim 33 + 34'}
     indicator=st.query_params.get('indicator','Biaya Klaim'); indicator=indicator if indicator in regional_cfg else 'Biaya Klaim'
-    def region_data(k):
-        rows={}
-        for r in target.index:
-            if r=='Nasional' or r not in book[cfg[k][2]].columns: continue
-            z=series(cfg[k][2],r)
-            if k=='Biaya Klaim': z=z.combine_first(series('Data Klaim 33',r)+series('Data Klaim 34',r))
-            rows[r]=z
-        return pd.DataFrame(rows)
     def regional_end(k):
         d=region_data(k).dropna(how='all'); eligible=d.index[d.index<=end]; return max(eligible) if len(eligible) else None
     def regional_period(k):
@@ -7212,36 +7275,9 @@ def render_command_center():
         actual=d.reindex(pd.period_range(f'{cutoff.year}-01',cutoff,freq='M')).sum(min_count=cutoff.month); t=pd.to_numeric(target[regional_cfg[k]],errors='coerce').reindex(d.columns)*weights(cfg[k][1])[:cutoff.month].sum(); gap=(actual-t if k=='Biaya Klaim' else t-actual).dropna(); bad=gap.clip(lower=0); return gap,bad,bad.sum()
     def contrib_bars(k,limit=5,show_period=True):
         gap,bad,gross=contribution(k); return (regional_period(k) if show_period else "")+(bars([(str(r),v/gross*100,pct(v/gross*100),True) for r,v in bad[bad>0].nlargest(limit).items()]) if gross>0 else '<p>'+('Tidak ada deviasi merugikan terukur' if len(gap) else 'Data lengkap tidak tersedia')+'</p>')
-    @st.cache_data(show_spinner=False)
-    def probability_calc(z, cutoff, annual_target, cost):
-        import ast, inspect, warnings
-        from statsmodels.tsa.holtwinters import ExponentialSmoothing
-        from statsmodels.tsa.statespace.sarimax import SARIMAX
-        if not np.isfinite(annual_target) or annual_target<=0 or z.empty: return np.nan
-        actual=z.reindex(pd.period_range(f'{cutoff.year}-01',cutoff,freq='M')).sum(min_count=cutoff.month)
-        if not np.isfinite(actual): return np.nan
-        if cutoff.month==12: return 100.0 if (actual<=annual_target if cost else actual>=annual_target) else 0.0
-        try:
-            node=next(n for n in ast.parse(inspect.getsource(render_anev)).body[0].body if isinstance(n,ast.FunctionDef) and n.name=='predict'); node.decorator_list=[]
-            scope=dict(pd=pd,np=np,ExponentialSmoothing=ExponentialSmoothing,SARIMAX=SARIMAX,warnings=warnings)
-            exec(compile(ast.Module(body=[node],type_ignores=[]),'<predict>','exec'),scope)
-            result=scope['predict'](z,cutoff,True)
-            if result is None: return np.nan
-            f,err,_,_=result; err=np.asarray(err); err=err[np.isfinite(err)]
-            if len(err)<12 or len(f)!=12-cutoff.month: return np.nan
-            sims=actual+np.maximum(np.asarray(f)[None,:]+np.random.default_rng(2026).choice(err,(20000,len(f))),0).sum(axis=1)
-            return float(100*np.mean(sims<=annual_target if cost else sims>=annual_target))
-        except Exception: return np.nan
-    def probability_rings():
+    def probability_rings(values=None):
         items=[]
-        for label,k in [('IWKBU','Iuran Wajib Bus'),('IWKL','Iuran Wajib Laut'),('IWPU','Iuran Wajib Udara'),('IWKA','Iuran Wajib Kereta Api'),('SWDKKLJ','Sumbangan Wajib'),('Biaya Klaim','Biaya Klaim')]:
-            sheet=cfg[k][2]; col='Nasional' if 'Nasional' in book.get(sheet,pd.DataFrame()).columns else None
-            z=series(sheet,col).loc[lambda x:x.index<=end]
-            cutoff=end
-            if k=='Biaya Klaim':
-                z=z.combine_first(series('Data Klaim 33','Nasional')+series('Data Klaim 34','Nasional')).loc[lambda x:x.index<=end]
-                cutoff=z.index.max() if len(z) else end
-            v=probability_calc(z,cutoff,stats(k)[2],k=='Biaya Klaim') if cutoff.year==end.year else np.nan
+        for label, k, cutoff, v in (probability_values() if values is None else values):
             color=('#00e5a0' if v>75 else '#ff4567') if np.isfinite(v) else '#71879a'; amount=v if np.isfinite(v) else 0
             import math
             ticks=[]
@@ -7333,14 +7369,19 @@ def render_command_center():
         return fig
     def filters():
         return '<div class="cc-legend">'+''.join(f'<a href="{link(screen,indicator=k)}" target="_self">{escape(diagnostic_label(k))}</a>' for k in regional_cfg)+'</div>'
+    bulletin = ""
     if screen=='executive':
+        # Reuse the six values already shown by the gauges. No additional model runs.
+        probability_data = list(probability_values())
+        brief = rv_executive_content(end, book, cfg, stats, weights, target, region_data, series)
+        bulletin = rv_executive_ticker(brief)
         laka=series('Data Laka','Nasional').loc[lambda z:z.index<=end]
         laka_end=laka.index.max() if len(laka) else end
         laka_now=laka.loc[lambda z:(z.index.year==laka_end.year)&(z.index.month<=laka_end.month)].sum(min_count=1)
         laka_prev=laka.loc[lambda z:(z.index.year==laka_end.year-1)&(z.index.month<=laka_end.month)].sum(min_count=1)
         laba_a,laba_b,_,_=stats('Laba Bersih')
         cards=[kcard('Total Penerimaan'),kcard('Total Biaya'),kcard('Biaya Klaim'),card('Laba',money(laba_a),f'Pertumbuhan {pct(ratio(laba_a,laba_b)-100)}',bad=adverse('Laba Bersih')),card('Jumlah Laka',f'{laka_now:,.0f}'.replace(',','.') if np.isfinite(laka_now) else '—',f'Pertumbuhan {pct(ratio(laka_now,laka_prev)-100)}',bad=laka_now>laka_prev)]
-        panels=[panel('Probabilitas Ketercapaian',probability_rings()),selectable_panel('Forecasting',prediction(),'forecast','fin',financial,fin),selectable_panel('Trend Analysis',heat(trend_indicator,10),'trend','trend_indicator',trend_options,trend_indicator),exposure_panel(),panel('Financial Sustainability',ann,'sustainability'),selectable_panel('Risk Heatmap Ketidaktercapaian',risk_heatmap(),'heatmap','heat_indicator',heat_options,heat_indicator)]
+        panels=[panel('Probabilitas Ketercapaian',probability_rings(probability_data)),selectable_panel('Forecasting',prediction(),'forecast','fin',financial,fin),selectable_panel('Trend Analysis',heat(trend_indicator,10),'trend','trend_indicator',trend_options,trend_indicator),exposure_panel(),panel('Financial Sustainability',ann,'sustainability'),selectable_panel('Risk Heatmap Ketidaktercapaian',risk_heatmap(),'heatmap','heat_indicator',heat_options,heat_indicator)]
     elif screen in ('forecast','safety'):
         cards=[]
         key='saf' if screen=='safety' else 'fin'
@@ -7463,11 +7504,12 @@ def render_command_center():
     .cc-board .cc-trend-table td:not(:first-child){padding:0 .10cqw!important;text-align:center}
     .cc-board .cc-trend-pill{display:block;border-radius:999px;padding:.16cqw .12cqw;background:var(--pill-color);border:1px solid color-mix(in srgb,var(--pill-color) 85%,white);color:#fff;text-shadow:0 1px 2px #10283b;font-weight:600;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
     .cc-board .cc-trend-table th{color:#c2d9e9!important}.cc-board .cc-trend-table td:first-child{color:#e5f1fa!important}
-    .cc-head h2 .cc-forward{display:block;font-size:.55em;font-weight:400;letter-spacing:.12em;text-transform:none;color:#a8c8db;margin-top:.22em;line-height:1.1}
     </style>"""
     css += '<style>@keyframes cc-risk-pulse{0%,100%{opacity:1}50%{opacity:.3}}.cc-risk-value.cc-risk-red{animation:cc-risk-pulse 1s ease-in-out infinite}.cc-risk-value.cc-risk-yellow{animation:cc-risk-pulse 3s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.cc-risk-value{animation:none!important}}</style>'
-    head_title = 'RISK VISION<span class="cc-forward">Forward Looking</span>' if screen=='executive' else names[screen].upper()
-    html=css+f'<div class="cc-stage"><div class="cc-board"><div class="cc-head"><img src="data:image/png;base64,{_JR_LOGO}" alt="Jasa Raharja"><h2>{head_title}</h2><span>Periode {end}<br>Nominal miliar rupiah</span></div>{nav_html}<div class="cc-cards">{"".join(cards)}</div><div class="cc-panels cc-{screen}">{"".join(panels)}</div><div class="cc-foot"><span>{sustain_link}</span><span>RISK VISION • DIVISI MANAJEMEN RISIKO</span></div></div></div>'
+    if screen == 'executive':
+        css += RV_BULLETIN_STYLE
+    head_title = 'RISK VISION' if screen=='executive' else names[screen].upper()
+    html=css+f'<div class="cc-stage"><div class="cc-board"><div class="cc-head"><img src="data:image/png;base64,{_JR_LOGO}" alt="Jasa Raharja"><h2>{head_title}</h2><span>Periode {end}<br>Nominal miliar rupiah</span></div>{nav_html}<div class="cc-cards">{"".join(cards)}</div>{bulletin}<div class="cc-panels cc-{screen}">{"".join(panels)}</div><div class="cc-foot"><span>{sustain_link}</span><span>RISK VISION • DIVISI MANAJEMEN RISIKO</span></div></div></div>'
     st.markdown(html.replace("\n", " "),unsafe_allow_html=True)
     if screen=='heatmap':
         import plotly.graph_objects as go
@@ -7547,5 +7589,655 @@ def render_command_center():
         fig.update_xaxes(range=[0.65,12.35],autorange=False,automargin=True,tickangle=0,tickfont=dict(size=13))
         st.plotly_chart(fig,use_container_width=True,theme=None,config={'displaylogo':False,'responsive':True,'scrollZoom':True,'displayModeBar':True,'toImageButtonOptions':{'format':'png','filename':'Forecasting_Biaya_dan_Pendapatan','scale':2}},key='cc_forecast_interactive')
 
+
+# Ringkasan otomatis: hanya memakai data lokal, tanpa layanan berbayar.
+
+RV_EXECUTIVE_NAMES = {
+        "Sumbangan Wajib": "Sumbangan wajib dana kecelakaan lalu lintas jalan",
+        "Iuran Wajib Bus": "Iuran wajib kendaraan bermotor umum",
+        "Iuran Wajib Laut": "Iuran wajib kapal laut",
+        "Iuran Wajib Udara": "Iuran wajib pesawat udara",
+        "Iuran Wajib Kereta Api": "Iuran wajib kereta api",
+        "Investasi": "Pendapatan investasi", "Biaya Klaim": "Biaya klaim",
+        "Total Penerimaan": "Total penerimaan", "Total Biaya": "Total biaya", "Laba Bersih": "Laba",
+    }
+
+
+def rv_executive_period(p):
+    months = ("Januari", "Februari", "Maret", "April", "Mei", "Juni",
+              "Juli", "Agustus", "September", "Oktober", "November", "Desember")
+
+    return f"{months[p.month - 1]} {p.year}"
+
+
+def rv_executive_percent(x):
+    return f"{x:.2f}".replace(".", ",") + "%"
+
+def rv_executive_money(value):
+    return f"{value/1e9:,.2f}".translate(str.maketrans(",.", ".,")) + " miliar rupiah"
+
+
+def rv_executive_count(value):
+    return f"{value:,.0f}".replace(",", ".")
+
+
+def rv_executive_sustainability(book, end):
+    """Realisasi setahun penuh. Tahun berjalan hanya masuk bila data sampai Desember."""
+    import pandas as pd
+    import numpy as np
+    from scipy.stats import linregress
+    cols = ["Tahun", "Pendapatan (Rp)", "Biaya (Rp)"]
+    data = book.get("Data Tahunan", pd.DataFrame())
+    if not set(cols).issubset(data.columns):
+        return None
+    data = data[cols].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
+    hist = data.loc[(data.Tahun < end.year + int(end.month == 12)) & (data.Tahun % 1 == 0)].sort_values("Tahun")
+    if len(hist) < 3 or hist.Tahun.duplicated().any():
+        return None
+    first, last = int(hist.Tahun.min()), int(hist.Tahun.max())
+    spread = (hist[cols[1]] - hist[cols[2]]) / 1e9
+    trend = linregress(hist.Tahun - last, spread)
+    projected = trend.intercept + trend.slope * np.arange(1, 31)
+    over = next((last + i for i, gap in enumerate(projected, 1) if gap < -1e-9), None)
+    return dict(first=first, last=last, spread=spread.iloc[-1]*1e9, slope=trend.slope*1e9,
+                first_over=over, last_projection=last+30, latest_estimate=trend.intercept*1e9)
+
+
+def rv_executive_regional(end, book, cfg, weights, target, region_data, series, valid_year):
+    import pandas as pd
+    import numpy as np
+    fields = ("Penerimaan", "Biaya klaim", "Kecelakaan")
+    groups = {field: dict(rows=[], period=None, total=0, note="") for field in fields}
+    sources = {
+        "Sumbangan Wajib": f"Target SW {end.year}",
+        "Iuran Wajib Bus": f"Target IWKBU {end.year}",
+        "Iuran Wajib Laut": f"Target IWKL {end.year}",
+    }
+    # Prefer a year-specific claim target when present. The original workbook uses a generic header.
+    claim_target = next((k for k in (f"Target Klaim 33 + 34 {end.year}", "Target Klaim 33 + 34")
+                         if k in target.columns), "Target Klaim 33 + 34")
+    def month_range(cutoff, prior=False):
+        return pd.period_range(f"{cutoff.year - int(prior)}-01", cutoff - (12 if prior else 0), freq="M")
+
+    def latest(frame):
+        if frame.empty:
+            return None
+        ix = frame.dropna(how="all").index
+        ix = ix[(ix.year == end.year) & (ix <= end)]
+        return ix.max() if len(ix) else None
+
+    def issue(field, note):
+        groups[field]["note"] = note
+
+    def collect(field, cutoff, records, total):
+        group = groups[field]
+        group["rows"] = sorted(records, key=lambda row: (-row["gap"], row["region"]))
+        group["period"] = f"Januari–{rv_executive_period(cutoff)}"
+        group["total"] = total
+        if len(records) < total:
+            issue(field, "Wilayah tanpa data lengkap tidak masuk peringkat.")
+
+    for field, mapping in (("Penerimaan", sources), ("Biaya klaim", {"Biaya Klaim": claim_target})):
+        if not valid_year or not target.index.is_unique or target.empty:
+            issue(field, "Anggaran wilayah atau alokasi bulanan tahun berjalan belum tersedia.")
+            continue
+        if not all(col in target.columns and cfg[k][2] in book for k, col in mapping.items()):
+            issue(field, "Rincian atau target wilayah untuk tahun berjalan belum lengkap.")
+            continue
+        # Jangan memakai target klaim tanpa tahun bila target penerimaan masih untuk tahun lalu.
+        if field == "Biaya klaim" and claim_target == "Target Klaim 33 + 34" and not any(
+            col in target.columns for col in sources.values()
+        ):
+            issue(field, "Tahun anggaran biaya klaim wilayah belum dapat dipastikan.")
+            continue
+        frames = {key: region_data(key) for key in mapping}
+        ends = [latest(df) for df in frames.values()]
+        if any(cutoff is None for cutoff in ends):
+            issue(field, "Belum ada bulan yang dapat dibandingkan untuk seluruh komponen.")
+            continue
+        cutoff = min(ends)
+        idx = target.index.drop("Nasional", errors="ignore")
+        actuals, goals, priors = {}, {}, {}
+        for key, col in mapping.items():
+            data = frames[key].reindex(columns=idx)
+            actuals[key] = data.reindex(month_range(cutoff)).sum(min_count=cutoff.month)
+            priors[key] = data.reindex(month_range(cutoff, True)).sum(min_count=cutoff.month)
+            annual = pd.to_numeric(target[col], errors="coerce").reindex(idx)
+            goals[key] = annual.where(annual > 0) * weights(cfg[key][1])[:cutoff.month].sum()
+        records = []
+        for region in idx:
+            a = {k: v.at[region] for k,v in actuals.items()}
+            g = {k: v.at[region] for k,v in goals.items()}
+            if not all(np.isfinite(x) for x in (*a.values(), *g.values())):
+                continue
+            gross = sum(a.values())
+            goal = sum(g.values())
+            if goal <= 0:
+                continue
+            prev = sum(p.at[region] for p in priors.values())
+            gap = goal - gross if field == "Penerimaan" else gross - goal
+            driver = None
+            if field == "Penerimaan" and gap >= 0.005e9:
+                key = max(a, key=lambda k: g[k] - a[k])
+                driver = (RV_EXECUTIVE_NAMES[key], g[key] - a[key])
+            records.append(dict(region=str(region), gap=gap, actual=gross, benchmark=goal, driver=driver,
+                                growth=(gross/prev-1)*100 if np.isfinite(prev) and prev > 0 else None))
+        collect(field, cutoff, records, len(idx))
+
+    field = "Kecelakaan"
+    cols = list(book.get("Data Laka", pd.DataFrame()).columns[1:])
+    regions = [c for c in cols if str(c).strip().casefold() != "nasional"]
+    accident = pd.DataFrame({r: series("Data Laka", r) for r in regions})
+    cutoff = latest(accident)
+    if cutoff is not None:
+        curr = accident.reindex(month_range(cutoff)).sum(min_count=cutoff.month)
+        prev = accident.reindex(month_range(cutoff, True)).sum(min_count=cutoff.month)
+        records = []
+        for region in regions:
+            a, b = curr[region], prev[region]
+            if not np.isfinite(a) or not np.isfinite(b) or min(a, b) < 0:
+                continue
+            records.append(dict(region=str(region), gap=a-b, actual=a, benchmark=b, driver=None,
+                                growth=(a/b - 1)*100 if b > 0 else None))
+        collect(field, cutoff, records, len(regions))
+    else:
+        issue(field, "Data kecelakaan wilayah tahun berjalan belum tersedia.")
+    for field, group in groups.items():
+        limit = 1 if field == "Kecelakaan" else 0.005e9
+        group["alerts"] = [row for row in group["rows"] if row["gap"] >= limit]
+    return groups
+
+
+def rv_executive_content(end, book, cfg, stats, weights, target, region_data, series):
+    import pandas as pd
+    import numpy as np
+    month_label = f"Januari–{rv_executive_period(end)}"
+    warnings, facts = [], {}
+    allocation = book.get("Target Siklikal", pd.DataFrame())
+    dates = pd.to_datetime(list(allocation.columns[4:16]), errors="coerce", format="mixed")
+    expected = pd.period_range(f"{end.year}-01", periods=12, freq="M")
+    valid = len(dates) == 12 and dates.to_period("M").equals(expected)
+    if not valid:
+        warnings.append("Alokasi anggaran bulanan belum sesuai dengan tahun laporan. Selisih terhadap target periode tidak ditampilkan.")
+    for key, name in RV_EXECUTIVE_NAMES.items():
+        actual, prior, annual, goal = stats(key)
+        if not np.isfinite(actual):
+            warnings.append(f"{name}: realisasi nasional belum tersedia.")
+            continue
+        if not valid or not np.isfinite(goal) or not np.isfinite(annual) or annual <= 0:
+            goal = np.nan
+            if valid:
+                warnings.append(f"{name}: target periode belum tersedia.")
+        cost = key in ("Total Biaya", "Biaya Klaim")
+        diff = actual - goal
+        if not np.isfinite(diff):
+            description, severity = "Target periode belum tersedia", "neutral"
+        elif abs(diff) < 0.005e9:
+            description, severity = "Sesuai target periode", "neutral"
+        else:
+            direction = "di atas" if diff > 0 else "di bawah"
+            description = f"{rv_executive_money(abs(diff))} {direction} target periode"
+            severity = "bad" if (diff > 0) == cost else "good"
+        growth = (actual/prior - 1)*100 if np.isfinite(prior) and prior > 0 else None
+        facts[key] = dict(name=name, actual=actual, prior=prior, annual=annual, goal=goal, growth=growth,
+                          description=description, severity=severity, adverse=diff if cost else -diff)
+    primary = ("Laba Bersih", "Total Penerimaan", "Total Biaya", "Biaya Klaim")
+    claim = facts.get("Biaya Klaim")
+    annual_note = ""
+    if claim and claim["annual"] > 0:
+        overrun = claim["actual"] - claim["annual"]
+        if overrun >= 0.005e9:
+            annual_note = f"Biaya klaim telah melampaui anggaran setahun sebesar {rv_executive_money(overrun)}."
+        else:
+            annual_note = f"Sisa anggaran biaya klaim setahun: {rv_executive_money(max(0, -overrun))}."
+    revenue = sorted((f for k, f in facts.items() if k not in primary and f["adverse"] >= 0.005e9),
+                     key=lambda f: -f["adverse"])
+    outlook = rv_executive_sustainability(book, end)
+    groups = rv_executive_regional(end, book, cfg, weights, target, region_data, series, valid)
+    return dict(period=month_label, facts=facts, revenue=revenue, primary=primary, annual_note=annual_note,
+                outlook=outlook, groups=groups, warnings=warnings,
+                focus=rv_executive_focus(groups), accidents=rv_executive_accidents(book, end, series))
+
+
+def rv_executive_focus(groups):
+    focus = {}
+    for field, group in groups.items():
+        for row in group["alerts"][:5]:
+            focus.setdefault(row["region"], []).append(field)
+    return sorted(((r, fields) for r, fields in focus.items() if len(fields)>1),
+                  key=lambda item: (-len(item[1]), item[0]))
+
+
+def rv_executive_accidents(book, end, series):
+    import numpy as np
+    import pandas as pd
+    if "Data Laka" not in book or "Nasional" not in book["Data Laka"]:
+        return None
+    values = series("Data Laka", "Nasional")
+    current = values.loc[(values.index.year == end.year) & (values.index <= end)]
+    if current.empty:
+        return None
+    cutoff = current.index.max()
+    dates = pd.period_range(f"{end.year}-01", cutoff, freq="M")
+    actual = current.reindex(dates).sum(min_count=cutoff.month)
+    prior = values.reindex(dates-12).sum(min_count=cutoff.month)
+    if not np.isfinite(actual) or actual < 0:
+        return None
+    growth = (actual/prior-1)*100 if np.isfinite(prior) and prior > 0 else None
+    return cutoff, actual, growth
+
+
+def rv_executive_growth(growth):
+    if growth is None:
+        return ""
+    if abs(growth) < 0.005:
+        return "tidak berubah"
+    return ("naik " if growth > 0 else "turun ") + rv_executive_percent(abs(growth))
+
+
+RV_EXECUTIVE_STYLE = """
+<style>
+/* Palet Dashboard Monitoring. Cakupan hanya untuk halaman Executive Intelligence. */
+[data-testid="stAppViewContainer"]:has(.rv-overview),
+.stApp:has(.rv-overview),
+[data-testid="stMain"]:has(.rv-overview){
+    background:#060f1e;
+    background:radial-gradient(ellipse at 50% 0%,#10273b 0%,#060f1e 68%);
+    color:#e6f0fa; color-scheme:dark;
+}
+[data-testid="stAppViewContainer"]:has(.rv-overview) [data-testid="stMain"],
+[data-testid="stMainBlockContainer"]:has(.rv-overview){background:transparent}
+.stApp:has(.rv-overview) [data-testid="stHeader"]{background:#071522;color:#e6f0fa}
+.stApp:has(.rv-overview) [data-testid="stHeader"] button,
+.stApp:has(.rv-overview) [data-testid="stHeader"] button p,
+.stApp:has(.rv-overview) [data-testid="stHeader"] button svg,
+.stApp:has(.rv-overview) [data-testid="stHeader"] [data-testid="stToolbar"]{color:#e6f0fa}
+.stApp:has(.rv-overview) [data-testid="stHeader"] button:hover{color:#70e6ff;background:#163a52}
+[data-testid="stMainBlockContainer"]:has(.rv-overview){padding-top:2.55rem;max-width:1560px;padding-inline:clamp(1rem,3vw,3.5rem)}
+.rv-overview,.rv-brief,.rv-overview *,.rv-brief *{font-family:Barlow,Arial,sans-serif;box-sizing:border-box}
+.rv-overview,.rv-brief{--ink:#e6f0fa;--muted:#b9d0e1;--red:#ff627e;--green:#00e5a0;--line:#28516b;
+    --title:#f4fbff;--signal:#00d9ff;
+    color:var(--ink);font-size:15px;line-height:1.48;letter-spacing:normal;font-variant-numeric:tabular-nums}
+.rv-overview h1{font-size:clamp(26px,2.25vw,38px);font-weight:750;padding:0;margin:0;line-height:1.2;color:var(--title);text-shadow:0 0 15px #00d9ff55}
+.rv-overview{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.rv-overview span,.rv-brief .rv-note{font-size:14px;color:var(--muted);line-height:1.45}
+[data-testid="stTabs"]:has(.rv-brief) [role="tablist"]{gap:1.8rem;border-bottom:1px solid #28516b}
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"]{padding:10px 0;min-height:46px;color:#b9d0e1;background:transparent}
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"] p{font-family:Barlow,Arial,sans-serif;font-size:18px;font-weight:650}
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"][aria-selected="true"]{color:#70e6ff}
+[data-testid="stTabs"]:has(.rv-brief) [data-baseweb="tab-highlight"]{height:3px;background:#00d9ff;box-shadow:0 0 8px #00d9ff45}
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"] p{color:inherit!important}
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"]:hover,
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"][aria-selected="true"]{color:#70e6ff!important}
+[data-testid="stTabs"]:has(.rv-brief) [role="tab"]:focus-visible{outline:2px solid #00d9ff;outline-offset:3px}
+[data-testid="stTabs"]:has(.rv-brief) [data-baseweb="tab-border"]{background:#28516b}
+[data-testid="stTabs"]:has(.rv-brief) [role="tabpanel"]{background:transparent}
+.rv-brief {display:flex;flex-direction:column;gap:18px;padding:12px 0 6px}
+.rv-brief p{font-size:15px;line-height:1.5;margin:0;padding:0;color:var(--ink)}
+.rv-brief h3{font-size:19px;line-height:1.25;letter-spacing:0;margin:0;padding:0;font-weight:700;color:var(--title);text-shadow:0 0 8px #00d9ff30}
+.rv-brief .rv-bad{color:var(--red);font-weight:640}
+.rv-brief .rv-good{color:var(--green);font-weight:640}
+.rv-brief .rv-neutral{color:var(--muted)}
+.rv-brief .rv-kpis,.rv-brief .rv-pair,.rv-brief .rv-fields{display:grid;gap:16px;align-items:stretch}
+.rv-brief .rv-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rv-brief .rv-pair{grid-template-columns:1fr 1.18fr}
+.rv-brief .rv-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rv-brief .rv-card{background:linear-gradient(145deg,#102a40,#0b1d30);border:1px solid var(--line);
+    box-shadow:inset 0 0 14px #00d9ff08;border-radius:7px;min-width:0;
+    padding:19px 20px;display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.rv-brief .rv-kpi{gap:6px;padding:16px 18px;border-top:2px solid var(--signal)}
+.rv-brief .rv-kpi:has(.rv-bad){border-top-color:#ff4567}
+.rv-brief .rv-kpi:has(.rv-good){border-top-color:var(--green)}
+.rv-brief .rv-kpi>span:first-child{font-weight:650;color:var(--muted)}
+.rv-brief .rv-value{color:#fff;text-shadow:0 0 12px #d8f5ff35;font-size:clamp(25px,2.1vw,35px);line-height:1.05;font-weight:750;letter-spacing:-.03em}
+.rv-brief .rv-label{font-weight:620}
+.rv-brief .rv-lead{font-size:16px;line-height:1.5;border-left:3px solid var(--signal);padding:4px 0 4px 15px}
+.rv-brief .rv-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rv-brief .rv-row{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:4px}
+.rv-brief .rv-row:last-child{padding-bottom:2px}
+.rv-brief .rv-row .rv-line strong{font-weight:700}
+.rv-brief .rv-field{padding:18px 16px;gap:8px}
+.rv-brief .rv-list{overflow:auto;scrollbar-width:thin;scrollbar-color:#426d88 #10273b;max-height:31rem;overscroll-behavior:contain;
+    padding-right:6px}
+.rv-brief .rv-list:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.rv-brief .rv-key{color:#d2f6ff;font-size:16px;font-weight:700;line-height:1.4}
+.rv-brief .rv-section-title {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;justify-content:space-between}
+.rv-brief .rv-bar{height:5px;background:#29465e;overflow:hidden;border-radius:4px;margin:3px 0 1px}
+.rv-brief .rv-bar span{display:block;height:100%;background:#ff4567;border-radius:4px}
+.rv-brief .rv-bar .rv-good{background:#00e5a0}
+.stApp:has(.rv-overview) .st-key-rv_exec_download button,
+.stApp:has(.rv-overview) [data-testid="stMain"] [data-testid="stDownloadButton"] button{
+    color:#d8f6ff;background:#102e44;border:1px solid #356781;border-radius:7px;font-weight:650;
+}
+.stApp:has(.rv-overview) [data-testid="stDownloadButton"] button p{color:inherit!important}
+.stApp:has(.rv-overview) [data-testid="stDownloadButton"] button:hover{
+    color:#fff;background:#19435e;border-color:#70e6ff;
+}
+.stApp:has(.rv-overview) [data-testid="stDownloadButton"] button:focus-visible{
+    outline:2px solid #00d9ff;outline-offset:3px;
+}
+@media(max-width:1250px){.rv-brief .rv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rv-brief .rv-fields{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}}
+@media(max-width:850px){.rv-brief .rv-pair,.rv-brief .rv-fields{grid-template-columns:1fr}}
+@media(max-width:520px){.rv-brief .rv-kpis{grid-template-columns:1fr}
+    .rv-brief .rv-card{padding:15px}.rv-brief .rv-list{max-height:none}
+    [data-testid="stTabs"]:has(.rv-brief) [role="tab"] p{font-size:15px}}
+</style>
+"""
+
+def rv_panel_national(brief, book, end, series):
+    from html import escape as esc
+    import numpy as np
+    import pandas as pd
+    facts = brief["facts"]
+    report = ["Kinerja nasional", brief["period"]]
+    primary = brief["primary"]
+    cards, highlights = [], []
+    for key in primary:
+        if key not in facts:
+            continue
+        item = facts[key]
+        growth = item["growth"]
+        annual = item["annual"]
+        vs_last = ("Perbandingan tahun lalu tidak tersedia" if growth is None else
+                   f"{"Naik" if growth > 0 else "Turun" if growth < 0 else "Tetap"} {rv_executive_percent(abs(growth))} dibanding periode yang sama tahun lalu")
+        amount = rv_executive_money(item["actual"])
+        annual_text = f"Anggaran setahun {rv_executive_money(annual)}" if annual > 0 else "Anggaran setahun belum tersedia"
+        cards.append(f'<article class="rv-card rv-kpi"><span>{esc(item["name"])}</span>'
+                     f'<strong class="rv-value">{amount.split(" ")[0]}</strong>'
+                     f'<span class="rv-{item["severity"]}">{esc(item["description"].replace(" miliar rupiah",""))}</span>'
+                     f'<span class="rv-note">{vs_last}</span></article>')
+        report.append(f'{item["name"]}: {amount}. {item["description"]}. {vs_last}. {annual_text}.')
+    if "Laba Bersih" in facts and facts["Laba Bersih"]["severity"] == "bad":
+        highlights.append(f'Laba {facts["Laba Bersih"]["description"]}')
+    if brief["annual_note"] and facts["Biaya Klaim"]["actual"] > facts["Biaya Klaim"]["annual"]:
+        highlights.append(brief["annual_note"].rstrip("."))
+    if not highlights:
+        for key in ("Total Penerimaan", "Total Biaya", "Biaya Klaim"):
+            if key in facts and facts[key]["severity"] == "bad":
+                highlights.append(f'{facts[key]["name"]} {facts[key]["description"]}')
+    if not highlights:
+        highlights.append("Perhatikan kelengkapan data sebelum menilai pencapaian." if brief["warnings"]
+                          else "Tidak ada deviasi yang merugikan pada empat indikator utama.")
+    lead = ". ".join(highlights).rstrip(".") + "."
+    title = (f'<div class="rv-section-title"><h3>{esc(brief["period"])}</h3>'
+             '<span class="rv-note">Nilai dalam miliar rupiah</span></div>')
+    header = title + f'<p class="rv-lead">{esc(lead)}</p><div class="rv-kpis">{"".join(cards)}</div>'
+    source_rows = []
+    report += ["", "Sumber penerimaan di bawah target"]
+    for entry in brief["revenue"]:
+        name = entry["name"]
+        below = rv_executive_money(entry["adverse"])
+        ratio = rv_executive_percent(100*entry["actual"]/entry["goal"]) if entry["goal"] > 0 else "—"
+        source_rows.append(f'<div class="rv-row"><div class="rv-line"><strong>{esc(name)}</strong>'
+                           f'<span class="rv-bad">{below.split(" ")[0]}</span></div>'
+                           f'<span class="rv-note">Capaian {ratio} dari target periode</span></div>')
+        report.append(f"{name}: kurang {below}. Capaian {ratio} dari target periode.")
+    if not source_rows:
+        status = ("Tidak ada sumber penerimaan yang teridentifikasi di bawah target."
+                  if not brief["warnings"] else "Belum cukup data untuk menilai sumber penerimaan.")
+        source_rows.append(f"<p>{status}</p>")
+        report.append(status)
+    amounts = ('<article class="rv-card"><h3>Penerimaan di bawah target</h3>'
+               '<span class="rv-note">Kekurangan terhadap target periode, dalam miliar rupiah</span>'
+               + "".join(source_rows) + '</article>')
+    notes = []
+    if brief["annual_note"]:
+        notes.append(brief["annual_note"])
+    claim = facts.get("Biaya Klaim")
+    risk = book.get("Strategi Risiko", pd.DataFrame())
+    if claim and claim["adverse"] > 0 and "Tahun" in risk.columns:
+        annual = risk.loc[pd.to_numeric(risk["Tahun"], errors="coerce").eq(end.year)]
+        if len(annual) == 1 and {"Risk Limit","Risk Appetite"}.issubset(annual.columns):
+            limit, appetite = pd.to_numeric(annual[["Risk Limit", "Risk Appetite"]].iloc[0], errors="coerce")
+            gap = claim["adverse"]
+            if 0 < limit < appetite and np.isfinite(appetite):
+                position = ("di bawah batas risiko" if gap < limit else
+                            "di antara batas dan selera risiko" if gap <= appetite else "di atas selera risiko")
+                notes.append(f"Deviasi biaya klaim berada {position} perusahaan. Acuan tahun {end.year}: "
+                             f"batas {rv_executive_money(limit)} dan selera {rv_executive_money(appetite)}.")
+    if brief["accidents"]:
+        cutoff, actual, growth = brief["accidents"]
+        text = f"Januari–{rv_executive_period(cutoff)}: {rv_executive_count(actual)} kecelakaan"
+        if growth is not None:
+            text += f", {rv_executive_growth(growth)} dibanding periode yang sama tahun lalu"
+        notes.append(text + ".")
+    if not notes:
+        notes.append("Data biaya klaim dan kecelakaan belum lengkap.")
+    claims = ('<article class="rv-card"><h3>Biaya klaim dan kecelakaan</h3>'
+              + "".join(f'<p>{esc(note)}</p>' for note in notes) + '</article>')
+    report.extend(["", "Biaya klaim dan kecelakaan", *notes])
+    sustainability = []
+    if "Total Penerimaan" in facts and "Total Biaya" in facts:
+        revenue, costs = facts["Total Penerimaan"], facts["Total Biaya"]
+        balance = revenue["actual"] - costs["actual"]
+        direction = "di atas" if balance >= 0 else "di bawah"
+        text = f"Pendapatan {rv_executive_money(abs(balance))} {direction} biaya pada periode berjalan."
+        if revenue["actual"] > 0:
+            text += f" Biaya menyerap {rv_executive_percent(costs['actual']/revenue['actual']*100)} dari pendapatan."
+        prev = revenue["prior"] - costs["prior"]
+        if np.isfinite(prev):
+            text += f" Selisih pendapatan dan biaya pada periode yang sama tahun lalu: {rv_executive_money(prev)}."
+        sustainability.append(text)
+    trend = brief["outlook"]
+    if trend:
+        delta = trend["slope"]
+        motion = "menyempit" if delta < 0 else "melebar"
+        hist = f"Tren {trend['first']}–{trend['last']}: selisih pendapatan dan biaya "
+        if abs(delta) >= 0.005e9:
+            hist += f"{motion} rata-rata {rv_executive_money(abs(delta))} per tahun."
+        else:
+            hist += "relatif stabil."
+        sustainability.append(hist)
+        if trend["first_over"] and trend["latest_estimate"] >= 0:
+            forecast = f"Proyeksi: biaya tahunan diperkirakan pertama kali melampaui pendapatan pada {trend['first_over']} jika tren berlanjut."
+        elif trend["first_over"]:
+            forecast = f"Proyeksi: biaya diperkirakan lebih tinggi daripada pendapatan pada {trend['first_over']}."
+        else:
+            forecast = f"Proyeksi: biaya tahunan tidak melampaui pendapatan hingga {trend['last_projection']} jika tren berlanjut."
+        sustainability.append(forecast)
+    else:
+        sustainability.append("Proyeksi belum tersedia. Diperlukan sedikitnya tiga tahun data tahunan yang lengkap.")
+    report.extend(["", "Keberlanjutan keuangan", *sustainability, *brief["warnings"]])
+    stable = ('<article class="rv-card"><h3>Keberlanjutan keuangan</h3>'
+              + "".join(f'<p>{esc(note)}</p>' for note in sustainability[:-1])
+              + f'<p class="rv-key">{esc(sustainability[-1])}</p></article>')
+    warnings = "".join(f'<p class="rv-note">{esc(msg)}</p>' for msg in brief["warnings"])
+    return ('<section class="rv-brief">'+header+stable+'<div class="rv-pair">'+amounts+claims+'</div>'+warnings+'</section>',report)
+
+
+def rv_panel_regions(brief):
+    from html import escape as esc
+    groups = brief["groups"]
+    multiple = brief["focus"]
+    report = ["Kinerja wilayah", "Wilayah yang masuk lima besar pada lebih dari satu bidang"]
+    focus_rows = []
+    for region, fields in multiple:
+        label = " · ".join(fields)
+        focus_rows.append(f'<div class="rv-row"><div class="rv-line"><strong>{esc(region)}</strong>'
+                          f'<span class="rv-bad">{esc(label)}</span></div></div>')
+        report.append(f"{region}: {', '.join(fields)}.")
+    if not focus_rows:
+        focus_rows.append("<p>Tidak ada wilayah yang masuk lima besar di lebih dari satu bidang pada data yang tersedia.</p>")
+    summary = ('<article class="rv-card"><h3>Prioritas lintas bidang</h3>'
+               '<span class="rv-note">Wilayah yang masuk lima besar di lebih dari satu bidang. '
+               'Setiap bidang memakai periode datanya sendiri.</span>' + ''.join(focus_rows) + '</article>')
+    panels = []
+    for field, group in groups.items():
+        sales = field == "Penerimaan"
+        accidents = field == "Kecelakaan"
+        label = ("Kekurangan terhadap target gabungan tiga sumber" if sales else
+                 "Kelebihan terhadap target biaya klaim" if not accidents else
+                 "Tambahan kejadian dibanding periode yang sama tahun lalu")
+        period = group["period"] or "Periode belum tersedia"
+        count = len(group["rows"])
+        alert_count = len(group["alerts"])
+        coverage = (f"{alert_count} dari {count} wilayah perlu perhatian" if count else "Belum ada wilayah yang dapat dinilai")
+        head = (f'<div class="rv-section-title"><h3>{field}</h3><span class="rv-note">{esc(period)}</span></div>'
+                f'<span class="rv-label">{coverage}</span><span class="rv-note">{label}</span>')
+        report.extend(["", f"{field} • {period}", coverage, label])
+        lines = []
+        peak = group["alerts"][0]["gap"] if alert_count else 1
+        for row in group["alerts"]:
+            reg, gap, growth = row["region"], row["gap"], row["growth"]
+            if accidents:
+                amount = f"+{rv_executive_count(gap)} kejadian"
+                detail = f"{rv_executive_count(row['actual'])} kejadian, sebelumnya {rv_executive_count(row['benchmark'])}"
+                if growth is not None:
+                    detail += f" (+{rv_executive_percent(growth)})"
+            else:
+                amount = rv_executive_money(gap)
+                percent = rv_executive_percent(row["actual"]/row["benchmark"]*100)
+                detail = f"Realisasi {percent} dari target periode"
+                if row["driver"]:
+                    source, value = row["driver"]
+                    detail += f". Kekurangan terbesar: {source.lower()}, {rv_executive_money(value)}"
+                elif not sales and growth is not None:
+                    detail += f". Perubahan tahunan {rv_executive_percent(growth)}"
+            lines.append(f'<div class="rv-row"><div class="rv-line"><strong>{esc(reg)}</strong>'
+                         f'<span class="rv-bad">{esc(amount)}</span></div>'
+                         f'<div class="rv-bar" aria-hidden="true"><span style="width:{100*gap/peak:.3f}%"></span></div>'
+                         f'<span class="rv-note">{esc(detail)}</span></div>')
+            report.append(f"{reg}: {amount}. {detail}.")
+        if not lines and count:
+            lines.append("<p>Tidak ada deviasi yang merugikan pada wilayah yang dapat dinilai.</p>")
+        if group["note"]:
+            head += f'<p class="rv-note">{esc(group["note"])}</p>'
+            report.append(group["note"])
+        panels.append('<article class="rv-card rv-field">'+head+
+                      f'<div class="rv-list" role="region" aria-label="{field}" tabindex="0">'+
+                      ''.join(lines)+'</div></article>')
+    return ('<section class="rv-brief">'+summary+'<div class="rv-fields">'+''.join(panels)+'</div></section>', report)
+
+
+def render_executive_intelligence(end, book, cfg, stats, weights, target, region_data, series):
+    brief = rv_executive_content(end, book, cfg, stats, weights, target, region_data, series)
+    national, national_report = rv_panel_national(brief, book, end, series)
+    regional, regional_report = rv_panel_regions(brief)
+    st.markdown(RV_EXECUTIVE_STYLE + '<div class="rv-overview"><h1>Executive Intelligence</h1></div>',
+                unsafe_allow_html=True)
+    tab_national, tab_regional = st.tabs(["Kinerja nasional", "Kinerja wilayah"])
+    with tab_national:
+        st.markdown(national, unsafe_allow_html=True)
+    with tab_regional:
+        st.markdown(regional, unsafe_allow_html=True)
+    report = ["Executive Intelligence", "", *national_report, "", *regional_report,
+              "", "Sumber: buku kerja Risk Vision."]
+    st.download_button("Unduh ringkasan", data="\n".join(report).encode("utf-8-sig"),
+                       file_name=f"Ringkasan_Risiko_{end.year}_{end.month:02d}.txt",
+                       mime="text/plain", key="rv_exec_download")
+
+
+def rv_executive_messages(brief):
+    """Pesan singkat dari fakta yang sama dengan kedua tab Executive Intelligence."""
+    messages = []
+    facts = brief["facts"]
+    for key in brief["primary"]:
+        if key not in facts:
+            continue
+        entry = facts[key]
+        amount = rv_executive_money(entry["actual"])
+        change = rv_executive_growth(entry["growth"])
+        deviation = entry["description"].replace("target periode", "target").lower()
+        text = f"{entry['name']}: {amount}, {deviation}"
+        if change:
+            text += f" dan {change} dibanding tahun lalu"
+        messages.append(text + ".")
+    if brief["annual_note"]:
+        messages.append(brief["annual_note"])
+    for entry in brief["revenue"]:
+        messages.append(f"{entry['name']}: {rv_executive_money(entry['adverse'])} di bawah target.")
+    if brief["accidents"]:
+        _, actual, growth = brief["accidents"]
+        text = f"Jumlah kecelakaan nasional: {rv_executive_count(actual)} kejadian"
+        if growth is not None:
+            text += f", {rv_executive_growth(growth)} dibanding tahun lalu"
+        messages.append(text + ".")
+    outlook = brief["outlook"]
+    if outlook and outlook["first_over"]:
+        messages.append(f"Proyeksi: biaya diperkirakan melampaui pendapatan pada {outlook['first_over']} jika tren berlanjut.")
+    elif outlook:
+        messages.append("Proyeksi: biaya tidak melampaui pendapatan dalam horizon proyeksi.")
+    for field, group in brief["groups"].items():
+        for row in group["alerts"][:5]:
+            name = row["region"]
+            if field == "Kecelakaan":
+                text = f"Kecelakaan di {name} bertambah {rv_executive_count(row['gap'])} kejadian"
+                if row["growth"] is not None:
+                    text += f" ({rv_executive_growth(row['growth'])})"
+            else:
+                direction = "di bawah" if field == "Penerimaan" else "di atas"
+                text = f"{field} di {name}: {rv_executive_money(row['gap'])} {direction} target"
+            messages.append(text + ".")
+    return messages or ["Ringkasan belum tersedia."]
+
+
+def rv_executive_ticker(brief):
+    from html import escape
+    messages = rv_executive_messages(brief)
+
+    # Kelola setiap pesan dengan satu putaran animasi. Pesan pertama langsung terbaca.
+    count = len(messages)
+    seconds = 10
+    duration = seconds * count
+    step = 100 / count
+    style = ""
+    if count > 1:
+        style = f"""<style>
+        @keyframes rvBulletin {{
+            0% {{transform:translateX(100cqw);visibility:visible}}
+            {step*.24:.6f}% {{transform:translateX(max(0px,calc(50cqw - 50%)));visibility:visible}}
+            {step*.74:.6f}% {{transform:translateX(min(calc(100cqw - 100%),calc(50cqw - 50%)));visibility:visible}}
+            {step:.6f}% {{transform:translateX(-100%);visibility:hidden}}
+            100% {{transform:translateX(-100%);visibility:hidden}}
+        }}
+        </style>"""
+    rows = []
+    for i, text in enumerate(messages):
+        animation = (f' style="animation-duration:{duration}s;animation-delay:{i*seconds-2.4:.1f}s"'
+                     if count > 1 else "")
+        rows.append(f'<span class="rv-bulletin-item"{animation}>{escape(text)}</span>')
+    return ('<div class="rv-bulletin" role="region" aria-label="Ringkasan eksekutif">' + style + 
+            '<a class="rv-bulletin-name" href="?rv_command=executive_intelligence" target="_self" '
+            'title="Buka ringkasan lengkap">Executive Intelligence</a>'
+            f'<div class="rv-bulletin-flow{" rv-bulletin-slide" if count > 1 else ""}" '
+            'title="Arahkan kursor untuk menjeda" tabindex="0">' + ''.join(rows) + '</div></div>')
+
+
+RV_BULLETIN_STYLE = """
+<style>
+/* Hanya halaman utama. Tinggi panel tetap: 6% + 12.5% + 3.5% + 4 celah = 26%. */
+.cc-stage .cc-board {grid-template-rows:6% 12.5% 3.5% minmax(0,1fr) 3%;gap:1%}
+.cc-board .cc-head {min-height:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.cc-board .cc-head img {max-width:10cqw;max-height:2.65cqw;justify-self:start}
+.cc-board .cc-head h2 {font-size:1.54cqw;line-height:1.03;letter-spacing:.06em;padding:0;margin:0}
+.cc-board .cc-head > span {font-size:.84cqw;line-height:1.28;justify-self:end}
+.cc-board .cc-cards .cc-card {padding:.42cqw .7cqw;gap:.13cqw;line-height:1.15}
+.cc-board .cc-cards .cc-card small {font-size:.92cqw;line-height:1.17}
+.cc-board .cc-cards .cc-card strong {font-size:1.9cqw;line-height:1.08}
+.cc-board .cc-cards .cc-card span {font-size:.78cqw;line-height:1.18}
+.rv-bulletin {display:flex;align-items:stretch;min-width:0;min-height:0;overflow:hidden;
+    background:#0c2436;border:1px solid #25485f;border-radius:.25cqw;color:#eaf7ff;
+    font-size:.89cqw;line-height:1.1;font-variant-numeric:tabular-nums}
+.rv-bulletin .rv-bulletin-name {display:flex;align-items:center;white-space:nowrap;
+    border-right:1px solid #315872;background:#102e44;padding:0 .8cqw;
+    color:#70e6ff!important;font-weight:700;text-decoration:none;font-size:.84cqw}
+.rv-bulletin .rv-bulletin-name:hover,.rv-bulletin .rv-bulletin-name:focus-visible {text-decoration:underline}
+.rv-bulletin-flow {container-type:inline-size;position:relative;flex:1;min-width:0;
+    overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rv-bulletin-item {display:flex;align-items:center;justify-content:center;
+    font-weight:700;white-space:nowrap;height:100%;width:max-content;max-width:none}
+.rv-bulletin-slide .rv-bulletin-item {position:absolute;top:0;left:0;visibility:hidden;
+    animation-name:rvBulletin;animation-timing-function:linear;animation-iteration-count:infinite;
+    animation-fill-mode:both}
+.rv-bulletin:hover .rv-bulletin-item,.rv-bulletin-flow:focus-visible .rv-bulletin-item {
+    animation-play-state:paused}
+@media (prefers-reduced-motion:reduce) {
+    .rv-bulletin-flow {overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+    .rv-bulletin-slide .rv-bulletin-item {animation:none!important;transform:none!important;
+        visibility:visible;position:static;flex-shrink:0;padding:0 1cqw;border-right:1px solid #315872}
+}
+</style>
+"""
 
 _render_result = render_page(PAGES.index(selected))
