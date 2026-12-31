@@ -1,14 +1,22 @@
 """Risk Vision | Aplikasi Streamlit untuk laporan lintas tahun.
 
-Jalankan: python -m streamlit run Risk_Vision_Peringatan_Dini.py
+Jalankan: python -m streamlit run Risk_Vision_Bencana_Langsung.py
 Simpan berkas Data SWDKKLJ.xlsx di folder yang sama. Kode dan tampilan
 semua menu sudah berada di file ini. Tidak perlu mengubah tahun di Python.
 
 Gunakan tanggal bulanan yang berurutan. Pertahankan data historis.
+Dashboard Bencana: letakkan dashboard.html asli, tepercaya, di folder yang sama.
+Di Windows, layanan cuaca dijalankan otomatis pada alamat lokal atau digunakan
+kembali bila sudah aktif. Basis data cuaca.db tersimpan di folder aplikasi.
+Untuk server daring, gunakan RISK_VISION_CUACA_URL berisi alamat HTTPS tepercaya.
+Untuk komputer lokal selain Windows, atur RISK_VISION_CUACA_LOCAL=1.
+Tampilan bawaan Risk Vision tetap tersedia bila tampilan asli tidak dapat dimuat.
 Tahun laporan mengikuti bulan terakhir dengan nilai pada Total Penerimaan.
 Teks berjalan mengambil proyeksi dari deret bulanan nasional. Realisasi yang
 sudah tercatat tidak ikut pemilihan bulan puncak. Perbandingan anggaran memakai
 target tahunan. Jika proyeksi utama gagal, estimasi musiman ditandai tersendiri.
+Risk Exposure: proyeksi akhir tahun dikurangi target setahun. Pada Desember
+lengkap, realisasi setahun menggantikan proyeksi. Tidak memakai target siklikal.
 LHU sd bulan berjalan: tahun lalu, tahun laporan, Anggaran [tahun laporan].
 Target: Target SW, Target IWKBU, Target IWKL dengan akhiran tahun.
 Jika menyimpan beberapa tahun, tambahkan akhiran tahun pada Target Klaim
@@ -210,18 +218,24 @@ def rv_current_book(path):
     return rv_read_book(str(path), (stat.st_mtime_ns, stat.st_size))
 
 
-try:
-    _cloud_dataset = rv_find_file(Path(__file__).resolve().parent)
-except ValueError as exc:
-    st.error(str(exc))
-    st.stop()
-RV_DATASET_NAME = _cloud_dataset.name
-_cloud_stat = _cloud_dataset.stat()
-_cloud_revision = (_cloud_stat.st_mtime_ns, _cloud_stat.st_size)
-if st.session_state.get("_cloud_dataset_revision") != _cloud_revision:
-    for _cloud_key in ("lhu_ppt_bytes", "lhu_ppt_period", "lhu_ppt_signature"):
-        st.session_state.pop(_cloud_key, None)
-    st.session_state["_cloud_dataset_revision"] = _cloud_revision
+# Halaman cuaca dapat berjalan saat buku keuangan belum tersedia.
+RV_DATASET_NAME = "Data SWDKKLJ.xlsx"
+
+
+def rv_prepare_finance_dataset():
+    global RV_DATASET_NAME
+    try:
+        _cloud_dataset = rv_find_file(Path(__file__).resolve().parent)
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
+    RV_DATASET_NAME = _cloud_dataset.name
+    _cloud_stat = _cloud_dataset.stat()
+    _cloud_revision = (_cloud_stat.st_mtime_ns, _cloud_stat.st_size)
+    if st.session_state.get("_cloud_dataset_revision") != _cloud_revision:
+        for _cloud_key in ("lhu_ppt_bytes", "lhu_ppt_period", "lhu_ppt_signature"):
+            st.session_state.pop(_cloud_key, None)
+        st.session_state["_cloud_dataset_revision"] = _cloud_revision
 
 
 st.markdown("""
@@ -542,8 +556,11 @@ PAGES = [
     "📉  Financial Sustainability",
     "📝  Executive Intelligence",
 ]
-# Pertahankan nomor menu lama untuk tautan dari dasbor dan sesi yang sudah aktif.
+# Pertahankan nomor menu lama untuk tautan, tombol dan sesi yang sudah aktif.
 RV_EXECUTIVE_PAGE = len(PAGES) - 1
+RV_DISASTER_PAGE = len(PAGES)
+PAGES.append("⛈️  Dashboard Bencana")
+RV_MENU_ORDER = (0, RV_DISASTER_PAGE, *range(1, RV_DISASTER_PAGE))
 # Logo disimpan sebagai file gambar agar kode Python tidak dipenuhi teks base64.
 EMBEDDED_LOGO_BASE64 = (
     "iVBORw0KGgoAAAANSUhEUgAACAUAAAK/CAYAAAAbYuaaAAEAAElEQVR42uz9ebhl2XnXef7etc+NIScpU0rNwrY8YDIxxhbGaqogZTC2cZmCpj"
@@ -6029,7 +6046,10 @@ _JR_LOGO = (
     'TkSuQmCC'
 )
 
-if st.query_params.get("rv_command") in ("revenue_analysis", "claim_analysis"):
+if st.query_params.get("rv_command") == "dashboard_bencana":
+    st.session_state.rv_selected_page = RV_DISASTER_PAGE
+    st.query_params.pop("rv_command", None)
+elif st.query_params.get("rv_command") in ("revenue_analysis", "claim_analysis"):
     route = st.query_params.get("rv_command")
     indicator = st.query_params.get("rv_indicator", "")
     st.session_state.rv_selected_page = 4 if route == "revenue_analysis" else 5
@@ -6053,7 +6073,10 @@ with st.sidebar:
     st.markdown('<div class="rv-nav-section">MENU ANALISIS</div>',unsafe_allow_html=True)
     if "rv_selected_page" not in st.session_state:
         st.session_state.rv_selected_page = 0
-    for i, page_name in enumerate(PAGES):
+    if st.session_state.rv_selected_page not in RV_MENU_ORDER:
+        st.session_state.rv_selected_page = 0
+    for i in RV_MENU_ORDER:
+        page_name = PAGES[i]
         if st.button(
             page_name,
             key="rv_nav_button_laka" if page_name == "Analisis Laka" else f"rv_nav_button_{i}",
@@ -6077,8 +6100,1058 @@ MODULE_SOURCES = ['"""\nMODUL 1 — FORECASTING\nMengelola input data historis, 
 # Modul dipisahkan secara logis dalam satu file (tanpa kompresi).
 # Kode asli setiap modul dapat dibaca pada bagian MODULE_SOURCES di bawah.
 
+# ===== Dashboard Bencana | adaptasi dashboard_cuaca.py milik pengguna =====
+import csv as _db_csv
+import io as _db_io
+import json as _db_json
+import re
+import threading as _db_thread
+import time as _db_time
+import urllib.request as _db_http
+import urllib.error as _db_errors
+import xml.etree.ElementTree as _db_xml
+from datetime import datetime as _db_dt, timezone as _db_zone, timedelta as _db_delta
+from html import escape as _db_escape
+from math import isfinite as _db_finite
+from urllib.parse import urlsplit as _db_split
+
+_DB_SOURCE = 'https://www.bmkg.go.id'
+_DB_LIST = '/alerts/nowcast/id'
+_DB_WIB = _db_zone(_db_delta(hours=7))
+_DB_NAME = 'Badan Meteorologi, Klimatologi, dan Geofisika'
+_DB_LIMIT = 8 * 1024 * 1024
+_DB_DELAY = 60 / 42
+_DB_RECHECK = 180
+_DB_WEATHER_AGE = 4 * 3600
+
+PROVINSI = {
+    "11": "Aceh", "12": "Sumatera Utara", "13": "Sumatera Barat", "14": "Riau",
+    "15": "Jambi", "16": "Sumatera Selatan", "17": "Bengkulu", "18": "Lampung",
+    "19": "Kepulauan Bangka Belitung", "21": "Kepulauan Riau", "31": "DKI Jakarta", "32": "Jawa Barat",
+    "33": "Jawa Tengah", "34": "DI Yogyakarta", "35": "Jawa Timur", "36": "Banten",
+    "51": "Bali", "52": "Nusa Tenggara Barat", "53": "Nusa Tenggara Timur", "61": "Kalimantan Barat",
+    "62": "Kalimantan Tengah", "63": "Kalimantan Selatan", "64": "Kalimantan Timur", "65": "Kalimantan Utara",
+    "71": "Sulawesi Utara", "72": "Sulawesi Tengah", "73": "Sulawesi Selatan", "74": "Sulawesi Tenggara",
+    "75": "Gorontalo", "76": "Sulawesi Barat", "81": "Maluku", "82": "Maluku Utara",
+    "91": "Papua", "92": "Papua Barat", "93": "Papua Selatan", "94": "Papua Tengah",
+    "95": "Papua Pegunungan", "96": "Papua Barat Daya",
+}
+# Peringatan BMKG berjudul "Jakarta" juga mencakup wilayah sekitarnya (kode kabupaten/kota)
+SEKITAR_JAKARTA = ("31", "32.01", "32.16", "32.71", "32.75", "32.76", "36.03", "36.71", "36.74")
+
+
+def huruf(teks):
+    """Hanya huruf besar A-Z, supaya nama wilayah mudah dibandingkan."""
+    return re.sub(r"[^A-Z]", "", teks.upper())
+
+def nama_kecamatan(keterangan):
+    nama = set()
+    pola = r"(?:khususnya di|meluas ke(?: wilayah)?)\s+(.*?)(?:\.\s|\.$|\n)"
+    for bagian in re.findall(pola, keterangan + "\n", re.S):
+        nama.update(huruf(n) for n in re.split(r",|\bdan\b", bagian))
+    nama.discard("")
+    return nama
+
+def di_dalam(poligon, lat, lon):
+    """Apakah sebuah titik berada di dalam batas wilayah peringatan (metode ray casting)."""
+    di_dalamnya = False
+    for (y1, x1), (y2, x2) in zip(poligon, poligon[-1:] + poligon[:-1]):
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            di_dalamnya = not di_dalamnya
+    return di_dalamnya
+
+def _db_text(value):
+    return ' '.join(str(value or '').split())
+
+
+def _db_timeval(value):
+    d = _db_dt.fromisoformat(str(value).strip().replace('Z', '+00:00'))
+    return (d if d.tzinfo else d.replace(tzinfo=_db_WIB)).timestamp()
+
+
+def _db_time_label(seconds):
+    return _db_dt.fromtimestamp(seconds, _DB_WIB).strftime('%d/%m/%Y %H:%M')
+
+
+def _db_read_html(raw):
+    """Ambil hanya objek data, tanpa memuat skrip atau menjalankan halaman HTML."""
+    if not raw or len(raw) > _DB_LIMIT:
+        raise ValueError('Ukuran berkas tidak sesuai.')
+    s = raw.decode('utf-8-sig')
+    match = re.search(r'window\.DATA\s*=\s*', s)
+    if not match:
+        raise ValueError('Tidak ditemukan daftar kantor.')
+    data = _db_json.JSONDecoder().raw_decode(s[match.end():])[0]
+    offices, seen = [], set()
+    for entry in data['kantor']:
+        name, region = _db_text(entry['kantor']), _db_text(entry['kanwil'])
+        city, prov = _db_text(entry['kab_kota']), _db_text(entry['prov'])
+        lat, lon = float(entry['lat']), float(entry['lon'])
+        adm4 = _db_text(entry.get('adm4'))
+        adm2 = _db_text(entry.get('adm2')) or adm4[:5]
+        if not (name and region and city and prov in PROVINSI and
+                -90 <= lat <= 90 and -180 <= lon <= 180 and
+                _db_finite(lat) and _db_finite(lon)):
+            raise ValueError('Lokasi kantor belum lengkap.')
+        key = (region, name, city)
+        if key in seen:
+            raise ValueError('Kantor tercatat lebih dari satu kali.')
+        seen.add(key)
+        def districts(v):
+            return [_db_text(x) for x in (v if isinstance(v, list) else [v]) if x]
+        offices.append(dict(name=name, region=region, city=city, prov=prov,
+                            lat=lat, lon=lon, adm2=adm2, adm4=adm4,
+                            kc=districts(entry.get('kc')), kj=districts(entry.get('kj'))))
+    if not offices:
+        raise ValueError('Daftar kantor kosong.')
+    sea = data.get('live', {}).get('laut', {})
+    waters = {str(k): [str(v) for v in group] for k, group in sea.items() if isinstance(group, list)}
+    return offices, waters
+
+
+def _db_xml_root(data):
+    if re.search(br'<!DOCTYPE|<!ENTITY', data, re.I):
+        raise ValueError('Format dokumen tidak didukung.')
+    root = _db_xml.fromstring(data)
+    for n in root.iter():
+        n.tag = n.tag.rsplit('}', 1)[-1]
+    return root
+
+
+def _db_feed(data):
+    root = _db_xml_root(data)
+    if root.tag != 'rss' or root.find('channel') is None:
+        raise ValueError('Daftar peringatan belum tersedia.')
+    output, skipped = {}, 0
+    for item in root.findall('./channel/item'):
+        link = _db_split((item.findtext('link') or '').strip())
+        if ((link.netloc and link.hostname not in ('www.bmkg.go.id', 'bmkg.go.id')) or
+                not re.fullmatch(r'/alerts/nowcast/id/[A-Za-z0-9_.-]+_alert\.xml', link.path)):
+            skipped += 1
+            continue
+        output[link.path] = (item.findtext('pubDate') or '').strip()
+    return output, skipped
+
+
+def _db_alert(data, path):
+    root = _db_xml_root(data)
+    if root.tag != 'alert':
+        raise ValueError('Format peringatan berubah.')
+    if (root.findtext('status') or 'Actual').lower() != 'actual' or root.findtext('msgType') == 'Cancel':
+        return None
+    sections = root.findall('info') or [root]
+    item = next((n for n in sections if (n.findtext('language') or '').lower().startswith('id')), sections[0])
+    title = _db_text(item.findtext('headline') or item.findtext('event'))
+    note = (item.findtext('description') or '').strip()
+    start = _db_timeval(item.findtext('effective') or item.findtext('onset') or root.findtext('sent'))
+    end = _db_timeval(item.findtext('expires'))
+    if not title or end <= start:
+        raise ValueError('Masa berlaku peringatan tidak lengkap.')
+    polygons = []
+    for shape in item.findall('.//polygon'):
+        try:
+            vertices = [tuple(map(float, xy.split(','))) for xy in (shape.text or '').split()]
+            if len(vertices) >= 3 and all(-90 <= a <= 90 and -180 <= b <= 180 for a, b in vertices):
+                polygons.append(vertices)
+        except ValueError:
+            continue
+    area = ', '.join(_db_text(n.text) for n in item.findall('.//areaDesc') if n.text)
+    province = re.split(r'\s+di\s+', title, flags=re.I)[-1].strip()
+    if province == title and area:
+        province = area
+    province = re.sub(r'^provinsi\s+', '', province, flags=re.I)
+    impact = re.search(r'dampak berupa\s+([^.]*)', note, flags=re.I)
+    return dict(title=title, place=province, note=note, area=area, polygons=polygons,
+                districts=nama_kecamatan(note), start=start, end=end, url=_DB_SOURCE + path,
+                impact=_db_text(impact.group(1)) if impact else '',
+                action=_db_text(item.findtext('instruction')))
+
+
+def _db_match(alert, office):
+    # Poligon memiliki prioritas. Nama kecamatan hanya sinyal di sekitar kantor.
+    if any(di_dalam(p, office['lat'], office['lon']) for p in alert['polygons']):
+        return 'Berpotensi terdampak', ''
+    prop = PROVINSI[office['prov']]
+    label = huruf(alert['place'])
+    around = label in ('JAKARTA', 'DKIJAKARTA') and office['adm2'].startswith(SEKITAR_JAKARTA)
+    if not around and label not in (huruf(prop), huruf(prop.replace('Kepulauan', 'Kep.'))):
+        return None
+    names = (office['kj'] or office['kc']) if around else office['kc']
+    hits = [x for x in names if huruf(x) in alert['districts']]
+    if hits:
+        return 'Potensi di sekitar kantor', ', '.join(hits)
+    return None
+
+
+class _DBNoRedirect(_db_http.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+class _DBFeed:
+    """Satu pengambil per proses Streamlit. Tidak berjalan di halaman lain."""
+    def __init__(self):
+        self.lock = _db_thread.RLock()
+        self.transport = _db_thread.Lock()
+        self.next_at = 0
+        self.when, self.attempt, self.skipped = 0, 0, 0
+        self.working, self.failed = False, False
+        self.entries, self.old, self.history = {}, {}, {}
+        self.weather, self.weather_jobs = {}, set()
+        self.opener = _db_http.build_opener(_DBNoRedirect())
+
+    def fetch(self, path):
+        with self.transport:
+            delay = self.next_at - _db_time.monotonic()
+            if delay > 0:
+                _db_time.sleep(delay)
+            self.next_at = _db_time.monotonic() + _DB_DELAY
+            req = _db_http.Request(_DB_SOURCE + path, headers={'User-Agent':'RiskVision-Cuaca/1.0'})
+            try:
+                with self.opener.open(req, timeout=9) as r:
+                    raw = r.read(_DB_LIMIT + 1)
+            except _db_errors.HTTPError as e:
+                if e.code in (403, 429) or e.code >= 500:
+                    self.next_at = _db_time.monotonic() + 60
+                raise
+            if not raw or len(raw) > _DB_LIMIT:
+                raise ValueError('Besar respons tidak sesuai.')
+            return raw
+
+    def start(self):
+        with self.lock:
+            now = _db_time.time()
+            if not self.working and now - self.attempt >= _DB_RECHECK:
+                self.working, self.attempt = True, now
+                _db_thread.Thread(target=self.reload, daemon=True).start()
+            return (self.when, self.failed, self.working, self.skipped, list(self.entries.values()))
+
+    def reload(self):
+        try:
+            paths, skipped = _db_feed(self.fetch(_DB_LIST))
+            fresh, now = {}, _db_time.time()
+            for pos, (path, issued) in enumerate(paths.items(), start=1):
+                key = (path, issued)
+                try:
+                    item = self.old.get(key) if issued else None
+                    if item is None:
+                        item = _db_alert(self.fetch(path), path)
+                    if item:
+                        fresh[key] = item
+                except Exception:
+                    skipped += 1
+                    if self.next_at - _db_time.monotonic() > 20:
+                        skipped += len(paths) - pos
+                        break
+            with self.lock:
+                self.old, self.entries = fresh, fresh
+                self.when, self.skipped, self.failed = now, skipped, False
+        except Exception:
+            with self.lock:
+                self.failed = True
+        finally:
+            with self.lock:
+                self.working = False
+
+    def predict(self, path):
+        with self.lock:
+            at, result = self.weather.get(path, (0, None))
+            age = _DB_WEATHER_AGE if result is not None else 180
+            if _db_time.time() - at >= age and path not in self.weather_jobs:
+                if len(self.weather_jobs) >= 4:
+                    return True, None
+                self.weather_jobs.add(path)
+                _db_thread.Thread(target=self._predict, args=(path,), daemon=True).start()
+            return path in self.weather_jobs, result
+
+    def _predict(self, path):
+        result = None
+        try:
+            result = _db_json.loads(self.fetch(path))
+        except Exception:
+            pass
+        finally:
+            with self.lock:
+                self.weather[path] = (_db_time.time(), result)
+                self.weather_jobs.discard(path)
+
+
+@st.cache_resource(show_spinner=False)
+def _db_service():
+    return _DBFeed()
+
+def _db_active(entries, now):
+    return sorted((e for e in entries if e['start'] <= now < e['end']),
+                  key=lambda e: (e['end'], e['place']))
+
+
+def _db_offices(entries, offices):
+    matches, by_office = [], {}
+    for item in entries:
+        for office in offices:
+            hit = _db_match(item, office)
+            if not hit:
+                continue
+            status, districts = hit
+            key = (office['region'], office['name'], office['city'])
+            row = dict(region=key[0], name=key[1], city=key[2], status=status,
+                       districts=districts, end=item['end'], start=item['start'],
+                       title=item['title'], url=item['url'], impact=item['impact'])
+            matches.append(row)
+            prev = by_office.get(key)
+            if prev is None or (status, item['end']) > (prev['status'], prev['end']):
+                by_office[key] = row
+    return matches, sorted(by_office.values(), key=lambda r: (r['status'], r['region'], r['name']))
+
+
+def _db_history(matches):
+    # Riwayat terbatas pada sesi pengguna. Tidak menyimpan data kantor pada server publik.
+    history = st.session_state.setdefault('rv_db_history', {})
+    now = _db_time.time()
+    for row in matches:
+        key = tuple(row[k] for k in ('region', 'name', 'city', 'start', 'url'))
+        if key not in history:
+            history[key] = dict(row, at=now)
+    if len(history) > 4000:
+        for k in list(history)[:-4000]:
+            del history[k]
+    return sorted(history.values(), key=lambda x: x['start'], reverse=True)
+
+
+def _db_export(rows):
+    out = _db_io.StringIO()
+    csv = _db_csv.writer(out, delimiter=';')
+    csv.writerow(['Dicatat (Waktu Indonesia Barat)', 'Kantor wilayah', 'Kantor', 'Kabupaten/kota',
+                  'Status', 'Kecamatan', 'Peringatan', 'Potensi dampak', 'Mulai', 'Berakhir', 'Sumber'])
+    for r in rows:
+        line = [_db_time_label(r['at']), r['region'], r['name'], r['city'], r['status'],
+                r['districts'], r['title'], r['impact'], _db_time_label(r['start']),
+                _db_time_label(r['end']), r['url']]
+        csv.writerow(["'" + x if x.lstrip().startswith(('=', '+', '-', '@')) else x for x in line])
+    return out.getvalue().encode('utf-8-sig')
+
+
+def _db_forecast(data, sea):
+    """Prakiraan menggunakan waktu setempat dari sumber, bukan jam server."""
+    rows = {}
+    def walk(node):
+        if isinstance(node, list):
+            for v in node:
+                walk(v)
+        elif isinstance(node, dict):
+            if 'local_datetime' in node:
+                stamp = _db_text(node.get('local_datetime')).replace('T', ' ')[:16]
+                if sea:
+                    rows[stamp] = {'Waktu setempat': stamp, 'Cuaca': node.get('weather', '—'),
+                        'Gelombang (meter)': node.get('wave_height', '—'),
+                        'Kategori': node.get('wave_cat', '—'), 'Angin (knot)': node.get('wind_speed', '—'),
+                        'Arus (knot)': node.get('current_speed', '—')}
+                else:
+                    rows[stamp] = {'Waktu setempat': stamp, 'Cuaca': node.get('weather_desc', '—'),
+                        'Suhu (derajat Celsius)': node.get('t', '—'), 'Kelembapan (%)': node.get('hu', '—'),
+                        'Angin (kilometer per jam)': node.get('ws', '—'), 'Arah angin': node.get('wd', '—')}
+            else:
+                for v in node.values():
+                    if isinstance(v, (dict, list)):
+                        walk(v)
+    walk(data)
+    return [rows[k] for k in sorted(rows)]
+
+
+def _db_forecast_page(service, offices, waters, sea):
+    import pandas as pd
+    codes = {}
+    if sea:
+        for group, items in waters.items():
+            for code in items:
+                if re.fullmatch(r'[A-Z0-9]+(?:\.[A-Z0-9]+){1,4}', code):
+                    codes[f'{group} · {code}'] = code
+        title, prefix = 'Kode perairan', '/publik/maritim/'
+        pattern, hint = r'[A-Z0-9]+(?:\.[A-Z0-9]+){1,4}', 'Contoh: P.J.03'
+        st.caption('[Daftar kode perairan](https://www.bmkg.go.id/publik/maritim)')
+    else:
+        codes = {f"{o['region']} · {o['name']} · {o['city']}": o['adm4']
+                 for o in offices if re.fullmatch(r'\d{2}\.\d{2}\.\d{2}\.\d{4}', o['adm4'])}
+        title, prefix = 'Kode desa atau kelurahan', '/publik/cuaca/'
+        pattern, hint = r'\d{2}\.\d{2}\.\d{2}\.\d{4}', 'Contoh: 31.71.03.1001'
+    suffix = 'sea' if sea else 'land'
+    if codes:
+        selected_place = st.selectbox('Pilih perairan' if sea else 'Pilih kantor',
+                           ['Masukkan kode sendiri', *sorted(codes)], index=1, key='rv_db_loc_'+suffix)
+        code = codes.get(selected_place, '')
+    else:
+        code = ''
+    if not code:
+        code = st.text_input(title, placeholder=hint, key='rv_db_manual_'+suffix, max_chars=24).strip().upper()
+    if not code:
+        return
+    if not re.fullmatch(pattern, code):
+        st.warning('Periksa format kode lokasi. ' + hint)
+        return
+    busy, data = service.predict(prefix + code)
+    if busy:
+        st.info('Sedang mengambil prakiraan untuk ' + code + ' …')
+        if not hasattr(st, 'fragment'):
+            st.button('Periksa hasil', key='rv_db_forecast_retry')
+        return
+    rows = _db_forecast(data, sea) if data else []
+    if not rows:
+        st.warning('Prakiraan belum tersedia. Periksa kode lokasi dan coba lagi setelah tiga menit.')
+        return
+    if isinstance(data, dict):
+        loc = data.get('lokasi', {})
+        if not isinstance(loc, dict):
+            loc = {}
+        place = _db_text(data.get('name')) if sea else ' · '.join(
+            str(loc[k]) for k in ('desa', 'kecamatan', 'kotkab', 'provinsi') if loc.get(k))
+        if place:
+            st.subheader(place)
+    st.caption('Prakiraan tiga hari • Waktu setempat • Sumber: ' + _DB_NAME)
+    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True, height=460)
+
+
+def _db_cards(pairs):
+    html = ''.join(f'<div class="db-card"><span>{_db_escape(title)}</span>'
+                   f'<strong style="color:{color}">{_db_escape(str(value))}</strong></div>'
+                   for title, value, color in pairs)
+    st.markdown('<div class="db-row">'+html+'</div>', unsafe_allow_html=True)
+
+
+def _db_display_feed(entries, offices, status):
+    now = _db_time.time()
+    when, failed, working, skipped, _ = status
+    active = _db_active(entries, now)
+    if not when:
+        if working:
+            st.info('Sedang memeriksa daftar peringatan dan masa berlakunya …')
+        else:
+            st.warning('Data cuaca belum dapat dimuat. Status wilayah belum diketahui.')
+        return
+    stale = failed or now - when > 2 * _DB_RECHECK
+    if stale:
+        st.warning('Pembaruan belum berhasil. Data terakhir mungkin tidak lengkap. Periksa sumber resmi.')
+    if skipped:
+        st.warning(f'{skipped} rincian peringatan belum terbaca. Jumlah yang tampil belum lengkap.')
+    if working:
+        st.caption('Pembaruan sedang berlangsung. Ringkasan memakai hasil pemeriksaan sebelumnya.')
+    st.caption('Daftar diperiksa: ' + _db_time_label(when) + ' • Waktu Indonesia Barat')
+    places = sorted({e['place'] for e in active})
+    matches, impacted = _db_offices(active, offices)
+    if offices:
+        _db_history(matches)
+    ready = bool(offices) and all(e['polygons'] or e['districts'] for e in active)
+    if offices and not ready:
+        st.info('Sebagian peringatan tidak memuat batas wilayah atau nama kecamatan yang dapat dicocokkan.')
+    count = sum(r['status'] == 'Berpotensi terdampak' for r in impacted)
+    def display(n, reliable=True):
+        return str(n) if reliable and not stale and not skipped else (f'≥ {n}' if n else '—')
+    _db_cards([('Peringatan aktif', display(len(active)), '#ff667a'),
+               ('Wilayah dalam peringatan', display(len(places)), '#72deff'),
+               ('Kantor berpotensi terdampak', display(count, ready) if offices else '—', '#ff667a'),
+               ('Potensi di sekitar kantor', display(len(impacted)-count, ready) if offices else '—', '#ffd56d')])
+    if not active:
+        if not stale and not skipped:
+            st.info('Tidak ada peringatan aktif dalam daftar yang berhasil dibaca pada waktu pemeriksaan.')
+        return
+    province = st.selectbox('Wilayah peringatan', ['Semua wilayah'] + places, key='rv_db_province')
+    selected_alerts = [a for a in active if province == 'Semua wilayah' or a['place'] == province]
+    for a in selected_alerts:
+        with st.expander(f"{a['place']}  ·  Berlaku hingga {_db_time_label(a['end'])}",
+                         expanded=len(selected_alerts) == 1):
+            st.write(a['title'])
+            st.caption('Mulai: ' + _db_time_label(a['start']) + ' • Waktu Indonesia Barat')
+            if a['area'] and a['area'] != a['place']:
+                st.text(a['area'])
+            st.text(a['note'])
+            if a['action']:
+                st.text(a['action'])
+            st.markdown('[Buka peringatan resmi](' + a['url'] + ')')
+
+
+def _db_office_page(offices, status, history):
+    import pandas as pd
+    when, failed, working, skipped, entries = status
+    if not offices:
+        st.info('Letakkan dashboard.html di folder Risk Vision untuk mencocokkan lokasi kantor.')
+        return
+    if history:
+        rows = _db_history([])
+        st.caption('Riwayat sesi ini • Maksimal 4.000 catatan • Waktu Indonesia Barat')
+        if not rows:
+            st.info('Belum ada peringatan yang cocok dengan daftar kantor selama sesi ini.')
+            return
+        st.download_button('Unduh riwayat', _db_export(rows), 'Riwayat_Peringatan_Kantor.csv',
+                           mime='text/csv', key='rv_db_export')
+    else:
+        if not when:
+            st.info('Menunggu data peringatan.' if working else 'Daftar peringatan belum dapat diperiksa.')
+            return
+        if failed or skipped or _db_time.time() - when > 2 * _DB_RECHECK:
+            st.warning('Pemetaan belum lengkap. Periksa peringatan resmi sebelum mengambil keputusan.')
+        matches, rows = _db_offices(_db_active(entries, _db_time.time()), offices)
+        _db_history(matches)
+        st.caption('Lokasi di dalam batas peringatan dibedakan dari kecamatan yang disebut di sekitar kantor. '
+                   'Status ini bukan konfirmasi adanya kerusakan. Waktu Indonesia Barat.')
+    region = st.selectbox('Kantor wilayah', ['Semua wilayah'] + sorted({o['region'] for o in offices}),
+                          key='rv_db_region_history' if history else 'rv_db_region')
+    rows = [r for r in rows if region == 'Semua wilayah' or r['region'] == region]
+    if not rows:
+        st.info('Tidak ada kecocokan pada data yang berhasil dibaca untuk pilihan ini.')
+        return
+    view = [{'Kantor wilayah':r['region'], 'Kantor':r['name'], 'Kabupaten/kota':r['city'],
+             'Status':r['status'], 'Mulai': _db_time_label(r['start']), 'Berakhir': _db_time_label(r['end']),
+             'Peringatan':r['title']} for r in rows]
+    st.dataframe(pd.DataFrame(view), hide_index=True, use_container_width=True)
+
+
+import sqlite3 as _rv_sqlite
+
+# ===== Halaman asli dashboard.html: proses lokal terisolasi =====
+def _rv_local_service(folder):
+    """Kompatibilitas dengan aplikasi cuaca pengguna; tanpa membuka browser baru."""
+    import csv
+    import io
+    import json
+    import re
+    import sqlite3
+    import threading
+    import time
+    import urllib.error
+    import urllib.request
+    from datetime import datetime, timedelta, timezone
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from pathlib import Path
+
+    # ---------------------------------------------------------------- Pengaturan
+
+    FOLDER = Path(folder)
+    HALAMAN = FOLDER / "dashboard.html"
+    BASIS_DATA = FOLDER / "cuaca.db"
+
+    BMKG = "https://www.bmkg.go.id"
+    JEDA = 60 / 42                 # 42 permintaan per menit (batas BMKG: 60 per menit)
+    CEK_PERINGATAN = 3 * 60        # peringatan dini dicek tiap 3 menit
+    UMUR_PRAKIRAAN = 4 * 3600      # prakiraan diambil ulang setelah 4 jam
+    TUNGGU_DITOLAK = 60            # berhenti 1 menit jika BMKG menolak permintaan
+    JUMLAH_PAKET = 5               # dashboard.html membaca prakiraan dalam 5 berkas
+
+    WIB = timezone(timedelta(hours=7))
+
+    PROVINSI = {
+        "11": "Aceh", "12": "Sumatera Utara", "13": "Sumatera Barat", "14": "Riau",
+        "15": "Jambi", "16": "Sumatera Selatan", "17": "Bengkulu", "18": "Lampung",
+        "19": "Kepulauan Bangka Belitung", "21": "Kepulauan Riau", "31": "DKI Jakarta", "32": "Jawa Barat",
+        "33": "Jawa Tengah", "34": "DI Yogyakarta", "35": "Jawa Timur", "36": "Banten",
+        "51": "Bali", "52": "Nusa Tenggara Barat", "53": "Nusa Tenggara Timur", "61": "Kalimantan Barat",
+        "62": "Kalimantan Tengah", "63": "Kalimantan Selatan", "64": "Kalimantan Timur", "65": "Kalimantan Utara",
+        "71": "Sulawesi Utara", "72": "Sulawesi Tengah", "73": "Sulawesi Selatan", "74": "Sulawesi Tenggara",
+        "75": "Gorontalo", "76": "Sulawesi Barat", "81": "Maluku", "82": "Maluku Utara",
+        "91": "Papua", "92": "Papua Barat", "93": "Papua Selatan", "94": "Papua Tengah",
+        "95": "Papua Pegunungan", "96": "Papua Barat Daya",
+    }
+    # Peringatan BMKG berjudul "Jakarta" juga mencakup wilayah sekitarnya (kode kabupaten/kota)
+    SEKITAR_JAKARTA = ("31", "32.01", "32.16", "32.71", "32.75", "32.76", "36.03", "36.71", "36.74")
+
+
+    def sekarang():
+        return time.time()
+
+
+    def jam_wib(detik):
+        return datetime.fromtimestamp(detik, WIB).strftime("%d-%m-%Y %H.%M WIB")
+
+
+    # ---------------------------------------------------------------- Daftar kantor
+
+    def baca_kantor():
+        """Membaca daftar kantor dan kode perairan dari dashboard.html."""
+        html = HALAMAN.read_text(encoding="utf-8-sig")
+        awal = html.index("window.DATA=") + len("window.DATA=")
+        html = html[:awal] + html[awal:].lstrip()
+        data, _ = json.JSONDecoder().raw_decode(html[awal:])
+        kelurahan = dict.fromkeys(k["adm4"] for k in data["kantor"])
+        perairan = dict.fromkeys(p for daftar in data["live"]["laut"].values() for p in daftar)
+        jalur = [f"/publik/cuaca/{k}" for k in kelurahan] + [f"/publik/maritim/{p}" for p in perairan]
+        return data["kantor"], jalur
+
+
+    # ---------------------------------------------------------------- Penyimpanan
+
+    class Simpanan:
+        """Menyimpan jawaban BMKG dan riwayat peringatan dalam satu file SQLite."""
+
+        def __init__(self, lokasi):
+            self.kunci = threading.Lock()
+            self.db = sqlite3.connect(str(lokasi), check_same_thread=False)
+            self.db.executescript("""
+                CREATE TABLE IF NOT EXISTS jawaban (alamat TEXT PRIMARY KEY, waktu REAL, isi TEXT);
+                CREATE TABLE IF NOT EXISTS riwayat (
+                    dicatat TEXT, kanwil TEXT, kantor TEXT, kab_kota TEXT, status TEXT, kecamatan TEXT,
+                    peringatan TEXT, dampak TEXT, mulai TEXT, berakhir TEXT, tautan TEXT,
+                    UNIQUE (tautan, mulai, kantor));
+            """)
+
+        def jalankan(self, perintah, isi=()):
+            with self.kunci, self.db:
+                return self.db.execute(perintah, isi).fetchall()
+
+        def simpan(self, alamat, isi):
+            self.jalankan("INSERT OR REPLACE INTO jawaban VALUES (?, ?, ?)", (alamat, sekarang(), isi))
+
+        def baca(self, alamat):
+            hasil = self.jalankan("SELECT waktu, isi FROM jawaban WHERE alamat = ?", (alamat,))
+            return hasil[0] if hasil else None
+
+        def waktu(self):
+            return dict(self.jalankan("SELECT alamat, waktu FROM jawaban"))
+
+
+    # ---------------------------------------------------------------- Membaca peringatan BMKG
+
+    def isi_tag(xml, nama):
+        cocok = re.search(rf"<{nama}>(.*?)</{nama}>", xml, re.S)
+        return cocok.group(1).strip() if cocok else ""
+
+
+    def daftar_peringatan(rss):
+        """Mengembalikan (alamat, waktu terbit) setiap peringatan yang sedang berlaku."""
+        hasil = []
+        for item in re.findall(r"<item>(.*?)</item>", rss, re.S):
+            alamat = re.sub(r"^https?://[^/]+", "", isi_tag(item, "link"))
+            if re.fullmatch(r"/alerts/nowcast/id/[A-Za-z0-9_.-]+_alert\.xml", alamat):
+                hasil.append((alamat, isi_tag(item, "pubDate")))
+        return hasil
+
+
+    def huruf(teks):
+        """Hanya huruf besar A-Z, supaya nama wilayah mudah dibandingkan."""
+        return re.sub(r"[^A-Z]", "", teks.upper())
+
+
+    def nama_kecamatan(keterangan):
+        nama = set()
+        pola = r"(?:khususnya di|meluas ke(?: wilayah)?)\s+(.*?)(?:\.\s|\.$|\n)"
+        for bagian in re.findall(pola, keterangan + "\n", re.S):
+            nama.update(huruf(n) for n in re.split(r",|\bdan\b", bagian))
+        nama.discard("")
+        return nama
+
+
+    def di_dalam(poligon, lat, lon):
+        """Apakah sebuah titik berada di dalam batas wilayah peringatan (metode ray casting)."""
+        di_dalamnya = False
+        for (y1, x1), (y2, x2) in zip(poligon, poligon[-1:] + poligon[:-1]):
+            if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+                di_dalamnya = not di_dalamnya
+        return di_dalamnya
+
+
+    def baca_peringatan(xml, alamat, kantor):
+        """Membaca satu peringatan dan mencari kantor yang terkait.
+
+        Berpotensi terdampak   : koordinat kantor berada di dalam batas wilayah peringatan.
+        Potensi di sekitarnya  : kecamatan lain di kabupaten/kota yang sama disebut BMKG.
+        """
+        judul, akhir = isi_tag(xml, "headline"), isi_tag(xml, "expires")
+        if not judul or not akhir:
+            raise ValueError("Format peringatan tidak dikenal")
+        keterangan = isi_tag(xml, "description")
+        poligon = [[tuple(map(float, titik.split(","))) for titik in p.split()]
+                   for p in re.findall(r"<polygon>([^<]*)</polygon>", xml)]
+        disebut = nama_kecamatan(keterangan)
+        wilayah = huruf(judul.split(" di ")[-1])
+        jakarta = wilayah in ("JAKARTA", "DKIJAKARTA")
+        dampak = re.search(r"dampak berupa ([^.]*)\.", keterangan)
+
+        terkait = []
+        for k in kantor:
+            titik = any(di_dalam(p, k["lat"], k["lon"]) for p in poligon)
+            provinsi = PROVINSI[k["prov"]]
+            sama = wilayah in (huruf(provinsi), huruf(provinsi.replace("Kepulauan", "Kep.")))
+            sekitar_jkt = jakarta and k["adm2"].startswith(SEKITAR_JAKARTA)
+            if not (titik or sama or sekitar_jkt):
+                continue
+            nama = (k.get("kj") or k["kc"]) if sekitar_jkt else k["kc"]
+            kecamatan = [n for n in nama if huruf(n) in disebut]
+            if titik or kecamatan:
+                terkait.append({"kantor": k["kantor"], "kanwil": k["kanwil"], "kab_kota": k["kab_kota"],
+                                "terdampak": titik, "kecamatan": kecamatan})
+        return {"judul": judul, "dampak": dampak.group(1).strip() if dampak else "",
+                "mulai": isi_tag(xml, "effective"), "akhir": akhir, "tautan": BMKG + alamat, "kantor": terkait}
+
+
+    # ---------------------------------------------------------------- Mengambil data BMKG
+
+    class Pengambil:
+        """Mengambil data BMKG satu per satu dengan jeda, mendahulukan peringatan dini."""
+
+        def __init__(self, simpanan):
+            self.simpanan = simpanan
+            self.kantor, self.jalur = baca_kantor()
+            self.peringatan = {}       # (alamat, waktu terbit) -> hasil baca_peringatan
+            self.belum = 0             # peringatan yang gagal dimuat
+            self.cek_terakhir = 0
+            self.coba_lagi = {}        # alamat prakiraan yang gagal -> waktu boleh dicoba lagi
+            self.permintaan_terakhir = 0
+            self.galat = ""
+
+        def ambil(self, alamat, tanda):
+            time.sleep(max(0, self.permintaan_terakhir + JEDA - time.time()))
+            self.permintaan_terakhir = time.time()
+            permintaan = urllib.request.Request(BMKG + alamat, headers={"User-Agent": "dashboard-cuaca-kantor/1.0"})
+            try:
+                with urllib.request.build_opener(_DBNoRedirect()).open(permintaan, timeout=20) as jawaban:
+                    isi = jawaban.read().decode("utf-8")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429) or e.code >= 500:
+                    self.permintaan_terakhir = time.time() + TUNGGU_DITOLAK
+                raise OSError(f"BMKG menjawab kode {e.code}") from e
+            if tanda not in isi:
+                raise ValueError("Format jawaban BMKG tidak dikenal")
+            return isi
+
+        def cek_peringatan(self):
+            rss = self.ambil("/alerts/nowcast/id", "<rss")
+            daftar, belum = daftar_peringatan(rss), 0
+            for alamat, terbit in daftar:
+                if (alamat, terbit) in self.peringatan:
+                    continue
+                kunci = f"{alamat}|{terbit}"
+                try:
+                    tersimpan = self.simpanan.baca(kunci)
+                    xml = tersimpan[1] if tersimpan else self.ambil(alamat, "<alert")
+                    p = baca_peringatan(xml, alamat, self.kantor)
+                    if not tersimpan:
+                        self.simpanan.simpan(kunci, xml)
+                    self.catat_riwayat(p)
+                    self.peringatan[(alamat, terbit)] = p
+                except (OSError, ValueError, KeyError, TypeError) as e:
+                    belum, self.galat = belum + 1, f"{jam_wib(sekarang())}: {e}"
+            # Peringatan yang sudah dicabut BMKG dihapus dari simpanan (riwayatnya tetap ada)
+            berlaku = {f"{a}|{t}" for a, t in daftar}
+            for kunci in self.simpanan.waktu():
+                if "|" in kunci and kunci not in berlaku:
+                    self.simpanan.jalankan("DELETE FROM jawaban WHERE alamat = ?", (kunci,))
+            self.peringatan = {k: p for k, p in self.peringatan.items() if k in daftar}
+            self.simpanan.simpan("rss", rss)
+            self.belum, self.cek_terakhir = belum, sekarang()
+
+        def catat_riwayat(self, p):
+            for k in p["kantor"]:
+                self.simpanan.jalankan(
+                    "INSERT OR IGNORE INTO riwayat VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (jam_wib(sekarang()), k["kanwil"], k["kantor"], k["kab_kota"],
+                     "Berpotensi terdampak" if k["terdampak"] else "Potensi dampak di sekitarnya",
+                     ", ".join(k["kecamatan"]), p["judul"], p["dampak"], p["mulai"], p["akhir"], p["tautan"]))
+
+        def cek_prakiraan(self):
+            """Mengambil satu lokasi yang belum ada atau paling lama. Mengembalikan False jika semua masih baru."""
+            waktu, kini = self.simpanan.waktu(), sekarang()
+            perlu = [j for j in self.jalur if kini - waktu.get(j, 0) > UMUR_PRAKIRAAN and self.coba_lagi.get(j, 0) < kini]
+            if not perlu:
+                return False
+            alamat = min(perlu, key=lambda j: waktu.get(j, 0))
+            try:
+                isi = self.ambil(alamat, "{")
+                json.loads(isi)
+                self.simpanan.simpan(alamat, isi)
+                self.coba_lagi.pop(alamat, None)
+            except (OSError, ValueError) as e:
+                self.coba_lagi[alamat], self.galat = kini + 300, f"{jam_wib(kini)}: {e}"
+            return True
+
+        def kantor_terkait(self):
+            """Kantor pada peringatan yang masih berlaku: {nama kantor: (terdampak, kanwil, waktu berakhir)}."""
+            hasil = {}
+            for p in list(self.peringatan.values()):
+                akhir = datetime.fromisoformat(p["akhir"]).timestamp()
+                if akhir <= sekarang():
+                    continue
+                for k in p["kantor"]:
+                    lama = hasil.get(k["kantor"], (False, "", 0))
+                    hasil[k["kantor"]] = (lama[0] or k["terdampak"], k["kanwil"], max(lama[2], akhir))
+            return hasil
+
+        def ringkasan(self):
+            semua = self.kantor_terkait()
+            baris = []
+            for judul, status in (("Kantor berpotensi terdampak", True), ("Kantor dengan potensi dampak di sekitarnya", False)):
+                pilih = sorted((kanwil, nama, akhir) for nama, (kena, kanwil, akhir) in semua.items() if kena == status)
+                baris.append(f"{judul}: {len(pilih)}")
+                baris += [f"  - {nama} (Kanwil {kanwil}), sampai {jam_wib(akhir)}" for kanwil, nama, akhir in pilih]
+            return "\n".join(baris)
+
+        def status(self):
+            waktu = self.simpanan.waktu()
+            ada = sum(j in waktu for j in self.jalur)
+            return "\n".join(filter(None, [
+                "DASHBOARD PERINGATAN DINI CUACA KANTOR JASA RAHARJA", "",
+                f"Waktu sekarang   : {jam_wib(sekarang())}",
+                f"Peringatan dini  : {len(self.peringatan)} peringatan, dicek " + (jam_wib(self.cek_terakhir) if self.cek_terakhir else "belum pernah")
+                + (f", {self.belum} belum berhasil dimuat" if self.belum else ""),
+                f"Prakiraan        : {ada} dari {len(self.jalur)} lokasi",
+                f"Gangguan terakhir: {self.galat}" if self.galat else "",
+                " ", self.ringkasan(), " ", "Sumber data: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)"]))
+
+        def terus_menerus(self):
+            coba = 0
+            while True:
+                try:
+                    if sekarang() - max(self.cek_terakhir, coba) >= CEK_PERINGATAN:
+                        coba = sekarang()
+                        self.cek_peringatan()
+                        n = list(self.kantor_terkait().values())
+                        print(f"[{jam_wib(sekarang())}] {len(self.peringatan)} peringatan BMKG, "
+                              f"{sum(k[0] for k in n)} kantor berpotensi terdampak, {sum(not k[0] for k in n)} di sekitarnya", flush=True)
+                    elif not self.cek_prakiraan():
+                        time.sleep(2)
+                except Exception as e:                       # program tetap berjalan walau jaringan terputus
+                    self.galat = f"{jam_wib(sekarang())}: {e}"
+                    print(f"[{jam_wib(sekarang())}] Gagal mengambil data: {e}", flush=True)
+                    time.sleep(5)
+
+
+    # ---------------------------------------------------------------- Menampilkan dashboard
+
+    def buat_layanan(pengambil):
+        simpanan = pengambil.simpanan
+        ukuran = -(-len(pengambil.jalur) // JUMLAH_PAKET)
+
+        def paket(kunci):
+            """Berkas data untuk dashboard.html: alamat, waktu ambil, dan isi asli dari BMKG."""
+            if kunci == "p":
+                if not simpanan.baca("rss"):
+                    return None
+                daftar = ["rss"] + [f"{a}|{t}" for a, t in list(pengambil.peringatan)]
+            else:
+                mulai = int(kunci[1:]) * ukuran
+                daftar = pengambil.jalur[mulai:mulai + ukuran]
+            isi = [(a, simpanan.baca(a)) for a in daftar]
+            return "\x1e".join(f"{a}\x1f{int(d[0] * 1000)}\x1f{d[1]}" for a, d in isi if d) or None
+
+        def riwayat():
+            keluar = io.StringIO()
+            tulis = csv.writer(keluar, delimiter=";")
+            tulis.writerow(["Dicatat", "Kanwil", "Kantor", "Kabupaten/Kota", "Status", "Kecamatan dalam peringatan",
+                            "Peringatan BMKG", "Potensi dampak", "Mulai", "Berakhir", "Tautan"])
+            tulis.writerows(simpanan.jalankan("SELECT * FROM riwayat ORDER BY mulai DESC, kanwil, kantor"))
+            return "\ufeff" + keluar.getvalue()
+
+        class Layanan(BaseHTTPRequestHandler):
+            def do_GET(self):
+                alamat, jenis = self.path.split("?")[0].strip("/"), "text/plain"
+                if alamat == "":
+                    html = HALAMAN.read_text(encoding="utf-8-sig")
+                    isi, jenis = html.replace("window.DATA=", "window.ALAMAT_DATA=location.origin;window.HANYA_SALINAN=true;\nwindow.DATA=", 1), "text/html"
+                elif alamat == "p" or re.fullmatch(rf"c[0-{JUMLAH_PAKET - 1}]", alamat):
+                    isi = paket(alamat)
+                elif alamat == "status":
+                    isi = pengambil.status()
+                elif alamat == "riwayat.csv":
+                    isi, jenis = riwayat(), "text/csv"
+                else:
+                    isi = None
+                badan = (isi or "Tidak ditemukan atau belum ada data").encode("utf-8")
+                self.send_response(200 if isi else 404)
+                self.send_header("Content-Type", jenis + "; charset=utf-8")
+                self.send_header("Content-Length", str(len(badan)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                try:
+                    self.wfile.write(badan)
+                except ConnectionError:
+                    pass
+
+            def log_message(self, *_):
+                pass
+
+        return Layanan
+    return Simpanan, Pengambil, buat_layanan
+
+
+def _rv_same_weather_page(port, raw):
+    """Positif hanya bila port lokal menyajikan halaman yang sesuai."""
+    import http.client
+    from hashlib import sha256
+    conn = http.client.HTTPConnection('127.0.0.1', port, timeout=1.2)
+    try:
+        conn.request('GET', '/status')
+        reply = conn.getresponse()
+        if reply.status != 200 or not reply.read(4096).startswith(
+                b'DASHBOARD PERINGATAN DINI CUACA KANTOR JASA RAHARJA'):
+            return False
+        conn.close()
+        conn.request('GET', '/')
+        reply = conn.getresponse()
+        expected = raw.replace(b'window.DATA=', b'window.ALAMAT_DATA=location.origin;'
+                               b'window.HANYA_SALINAN=true;\nwindow.DATA=', 1)
+        if reply.status != 200:
+            return False
+        data = reply.read(len(expected) + 1)
+        return sha256(data).digest() == sha256(expected).digest()
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
+@st.cache_resource(show_spinner=False)
+def _rv_local_weather(folder):
+    """Satu layanan untuk satu proses. Dijalankan hanya saat menu dibuka."""
+    from http.server import ThreadingHTTPServer
+    root = Path(folder)
+    page = root / 'dashboard.html'
+    if not page.is_file() or not 0 < page.stat().st_size <= _DB_LIMIT:
+        raise ValueError('Periksa dashboard.html di folder aplikasi.')
+    raw = page.read_text(encoding='utf-8-sig').encode('utf-8')
+    if b'window.DATA=' not in raw:
+        raise ValueError('Berkas tidak memuat data lokasi yang sesuai.')
+    if _rv_same_weather_page(8000, raw):
+        return 'http://127.0.0.1:8000/', None
+    Simpanan, Pengambil, buat_layanan = _rv_local_service(root)
+    storage = Simpanan(root / 'cuaca.db')
+    try:
+        collector = Pengambil(storage)
+        handler = buat_layanan(collector)
+        try:
+            local = ThreadingHTTPServer(('127.0.0.1', 8000), handler)
+        except OSError:
+            # Port dipakai aplikasi lain. Jangan menampilkan halaman yang tidak dikenal.
+            local = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    except Exception:
+        storage.db.close()
+        raise
+    _db_thread.Thread(target=local.serve_forever, daemon=True, name='RiskVision-Cuaca').start()
+    _db_thread.Thread(target=collector.terus_menerus, daemon=True, name='RiskVision-PembaruanCuaca').start()
+    return f'http://127.0.0.1:{local.server_port}/', local
+
+
+def _rv_show_original():
+    """Pakai alamat tepercaya dari pengaturan server atau layanan lokal Windows."""
+    import os
+    url = os.getenv('RISK_VISION_CUACA_URL', '').strip()
+    local = os.getenv('RISK_VISION_CUACA_LOCAL', '1' if os.name == 'nt' else '0') == '1'
+    if url:
+        parsed = _db_split(url)
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
+            st.warning('Periksa alamat layanan cuaca pada konfigurasi server. Gunakan alamat HTTPS.')
+            return False
+    elif local and (BASE_DIR / 'dashboard.html').is_file():
+        try:
+            url, _ = _rv_local_weather(str(BASE_DIR))
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError, _rv_sqlite.Error):
+            st.warning('Halaman asli belum bisa dimuat. Periksa format dashboard.html dan akses ke cuaca.db.')
+            return False
+    else:
+        return False
+    # Gulir utama berada di halaman cuaca, bukan pada halaman induk Risk Vision.
+    # Aturan ini hanya aktif ketika penanda dan bingkai cuaca berada di halaman yang sama.
+    st.markdown("""<style>
+    :is([data-testid="stAppViewContainer"], [data-testid="stMain"], section.main):has(.rv-cuaca-atas):has(iframe) {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+        min-height: 0 !important;
+    }
+    :is([data-testid="stMainBlockContainer"], .block-container):has(.rv-cuaca-atas):has(iframe) {
+        --rv-tinggi-layar: 100vh;
+        --rv-ruang-navigasi: 3.5rem;
+        --rv-tinggi-cuaca: calc(var(--rv-tinggi-layar) - var(--rv-ruang-navigasi));
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        padding: var(--rv-ruang-navigasi) 0 0 !important;
+        height: var(--rv-tinggi-layar) !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+    @supports (height: 100dvh) {
+        :is([data-testid="stMainBlockContainer"], .block-container):has(.rv-cuaca-atas):has(iframe) {
+            --rv-tinggi-layar: 100dvh;
+        }
+    }
+    :is([data-testid="stElementContainer"], .element-container):has(.rv-cuaca-atas):not(:has(iframe)) {
+        display: none !important;
+    }
+    :is([data-testid="stMainBlockContainer"], .block-container):has(.rv-cuaca-atas) [data-testid="stVerticalBlock"] {
+        gap: 0 !important;
+    }
+    :is([data-testid="stMainBlockContainer"], .block-container):has(.rv-cuaca-atas)
+        :is([data-testid="stElementContainer"], .element-container):has(iframe),
+    :is([data-testid="stMainBlockContainer"], .block-container):has(.rv-cuaca-atas) iframe {
+        display: block !important;
+        width: 100% !important;
+        height: var(--rv-tinggi-cuaca) !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        border: 0 !important;
+    }
+    </style><span class="rv-cuaca-atas" hidden></span>""", unsafe_allow_html=True)
+    # Tinggi cadangan bila peramban belum mendukung pemilih :has().
+    tinggi_cadangan = 800
+    if hasattr(st, 'iframe'):
+        st.iframe(url, height=tinggi_cadangan)
+    else:
+        import streamlit.components.v1 as components
+        components.iframe(url, height=tinggi_cadangan, scrolling=True)
+    return True
+
+
+def render_dashboard_bencana():
+    if _rv_show_original():
+        return
+    _rv_native_weather()
+
+
+def _rv_native_weather():
+    st.markdown("""<style>
+    .db-row {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:12px;margin:0 0 14px}
+    .db-card {display:flex;flex-direction:column;padding:16px 18px;border-radius:10px;
+      border:1px solid #2c526a;box-shadow:0 3px 9px #0a2a4010;background:linear-gradient(116deg,#0d2236,#10334e)}
+    .db-card span {color:#e0effa;font-size:14px;font-weight:600;line-height:1.4;min-height:2.8em}
+    .db-card strong {font-size:34px;line-height:1.3;font-weight:800;font-variant-numeric:tabular-nums}
+    </style>""", unsafe_allow_html=True)
+    st.caption('Peringatan dini cuaca dan prakiraan tiga hari • Sumber: ' + _DB_NAME +
+               ' • [Peringatan resmi](https://www.bmkg.go.id/alerts/nowcast/id)')
+    config = BASE_DIR / 'dashboard.html'
+    offices, waters = [], {}
+    if config.is_file():
+        try:
+            if config.stat().st_size > _DB_LIMIT:
+                raise ValueError('Berkas terlalu besar')
+            raw = config.read_bytes()
+            offices, waters = _db_read_html(raw)
+            st.caption(f'{len(offices)} kantor tersedia untuk pemetaan.')
+        except (OSError, TypeError, ValueError, AttributeError, KeyError, OverflowError):
+            st.warning('Daftar kantor tidak dapat dibaca. Periksa data lokasi di dalam dashboard.html.')
+    else:
+        st.caption('Pemetaan kantor belum aktif. Letakkan dashboard.html di folder yang sama dengan Risk Vision.')
+    menu = st.radio('Tampilan bencana', ['Peringatan dini', 'Kantor', 'Prakiraan darat', 'Cuaca laut', 'Riwayat'],
+                    horizontal=True, label_visibility='collapsed', key='rv_db_section')
+    service = _db_service()
+
+    def panel():
+        status = service.start()
+        if menu == 'Peringatan dini':
+            _db_display_feed(status[-1], offices, status)
+        elif menu in ('Kantor', 'Riwayat'):
+            _db_office_page(offices, status, menu == 'Riwayat')
+        else:
+            _db_forecast_page(service, offices, waters, menu == 'Cuaca laut')
+    if hasattr(st, 'fragment'):
+        st.fragment(run_every=10)(panel)()
+    else:
+        st.button('Periksa pembaruan', key='rv_db_refresh')
+        panel()
+
+
 def render_page(index: int) -> None:
     """Menjalankan kode modul sesuai menu dengan ruang variabel terpisah."""
+    if index == RV_DISASTER_PAGE:
+        render_dashboard_bencana()
+        return
     if index == RV_EXECUTIVE_PAGE:
         render_command_center(executive=True)
         return
@@ -7120,7 +8193,7 @@ def render_command_center(*, executive=False):
     def cc_help(title):
         descriptions={
             'Probabilitas Ketercapaian':'Peluang target tahunan tercapai berdasarkan proyeksi dan 20.000 pengambilan sampel residual pengujian. Biaya klaim harus tidak melebihi target. Hijau di atas 75 persen.',
-            'Risk Exposure':'Deviasi realisasi terhadap target siklikal. Pilih penerimaan atau biaya klaim dan wilayah yang tersedia.',
+            'Risk Exposure':'Proyeksi akhir tahun dikurangi target tahunan. Kelebihan biaya klaim dan kekurangan penerimaan menjadi risiko. Desember lengkap memakai realisasi setahun. Batas risiko perusahaan digunakan sebagai acuan.',
             'Performance Monitoring':'Pencapaian realisasi terhadap target siklikal. Untuk biaya, pelampauan target merupakan sinyal negatif.',
             'Forecasting':'Realisasi bulanan dan proyeksi indikator keuangan, jumlah kecelakaan dan korban hingga akhir tahun. Pilih wilayah jika tersedia.',
             'Safety Forecasting':'Realisasi dan proyeksi jumlah kecelakaan atau korban hingga akhir tahun.',
@@ -7494,19 +8567,47 @@ def render_command_center(*, executive=False):
     exposure_options=['Biaya Klaim','Sumbangan Wajib','Iuran Wajib Bus','Iuran Wajib Laut','Iuran Wajib Udara','Iuran Wajib Kereta Api']
     exposure=choice('exposure',exposure_options)
     exposure_regions=['Nasional']
-    if exposure in ('Biaya Klaim','Sumbangan Wajib','Iuran Wajib Bus','Iuran Wajib Laut'): exposure_regions+=list(region_data(exposure).columns)
+    if exposure in regional_cfg:
+        columns = book.get(cfg[exposure][2],pd.DataFrame()).columns
+        exposure_regions += [r for r in target.index if r!='Nasional' and r in columns]
     exposure_region=choice('exposure_region',exposure_regions)
+    def exposure_basis(region):
+        sheet = cfg[exposure][2]
+        frame = book.get(sheet, pd.DataFrame())
+        column = region if region != 'Nasional' or 'Nasional' in frame else None
+        if frame.empty or (column is not None and column not in frame.columns):
+            return None, np.nan
+        if region == 'Nasional':
+            annual_target = stats(exposure)[2]
+            if not np.isfinite(annual_target) and exposure in regional_cfg and 'Nasional' in target.index:
+                annual_target = target.loc['Nasional', regional_cfg[exposure]]
+        else:
+            key = regional_cfg.get(exposure)
+            annual_target = target.loc[region, key] if key in target and region in target.index else np.nan
+        annual_target = pd.to_numeric(annual_target, errors='coerce')
+        if not np.isfinite(annual_target) or annual_target <= 0:
+            annual_target = np.nan
+        history = series(sheet, column)
+        if exposure == 'Biaya Klaim':
+            history = history.combine_first(series('Data Klaim 33', region) + series('Data Klaim 34', region))
+        info = rv_year_end_estimate(history, end)
+        return info, annual_target
+
     def exposure_body():
-        a,_,_,t=stats(exposure); cutoff=end
-        if exposure_region!='Nasional':
-            cutoff=regional_end(exposure)
-            if cutoff is None or cutoff.year!=year or regional_cfg[exposure] not in target: a=t=np.nan
-            else:
-                a=region_data(exposure)[exposure_region].reindex(pd.period_range(f'{cutoff.year}-01',cutoff,freq='M')).sum(min_count=cutoff.month)
-                t=float(target.loc[exposure_region,regional_cfg[exposure]])*weights(cfg[exposure][1])[:cutoff.month].sum()
-        gap=a-t
-        adverse=max(0,gap if exposure=='Biaya Klaim' else -gap) if np.isfinite(gap) else np.nan
-        value=money(gap)+' miliar' if np.isfinite(gap) else '—'
+        info, annual_target = exposure_basis(exposure_region)
+        estimate = info['estimate'] if info else np.nan
+        gap, adverse = rv_exposure_gap(estimate, annual_target, exposure == 'Biaya Klaim')
+        value = money(gap)+' miliar' if np.isfinite(gap) else '—'
+        if not info:
+            caption = 'Proyeksi akhir tahun belum tersedia'
+        elif not np.isfinite(annual_target):
+            caption = 'Target tahunan belum tersedia'
+        elif info['cutoff'].month == 12:
+            caption = 'Deviasi realisasi akhir tahun'
+        else:
+            caption = 'Deviasi proyeksi akhir tahun'
+        if info and info['fallback'] and np.isfinite(annual_target):
+            caption = 'Deviasi akhir tahun · estimasi musiman'
         strategy=book.get('Strategi Risiko',pd.DataFrame())
         rows=strategy.loc[pd.to_numeric(strategy['Tahun'],errors='coerce').eq(year)] if 'Tahun' in strategy else pd.DataFrame()
         def threshold(label):
@@ -7521,7 +8622,7 @@ def render_command_center(*, executive=False):
         if valid and np.isfinite(adverse) and np.isfinite(tolerance) and tolerance>appetite:
             scale=tolerance
             fill=304*min(adverse/scale,1); marker=8+304*limit/scale; marker2=8+304*appetite/scale
-            meter=f'<svg class="cc-risk-meter" viewBox="0 0 320 43" role="img" aria-label="Deviasi merugikan {money(adverse)} miliar; Risk Limit {money(limit)} miliar; Risk Appetite {money(appetite)} miliar; Risk Tolerance {money(tolerance)} miliar"><title>Batas risiko perusahaan sebagai referensi, bukan batas indikator atau wilayah. Batang dibatasi pada Risk Tolerance; nominal aktual tetap ditampilkan.</title><rect x="8" y="8" width="304" height="9" rx="4" fill="#294358"/><rect x="8" y="8" width="{fill:.2f}" height="9" rx="4" fill="{color}"/><line x1="{marker:.2f}" y1="3" x2="{marker:.2f}" y2="23" stroke="#fff" stroke-width="2"/><line x1="{marker2:.2f}" y1="3" x2="{marker2:.2f}" y2="23" stroke="#fff" stroke-width="2"/><line x1="312" y1="3" x2="312" y2="23" stroke="#fff" stroke-width="2"/><text x="{max(28,marker):.2f}" y="31" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Limit</text><text x="{marker2:.2f}" y="42" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Appetite</text><text x="312" y="31" font-size="10" fill="#c3d9e9" text-anchor="end">Risk Tolerance</text></svg>'
+            meter=f'<svg class="cc-risk-meter" viewBox="0 0 320 43" role="img" aria-label="Deviasi merugikan akhir tahun {money(adverse)} miliar; Risk Limit {money(limit)} miliar; Risk Appetite {money(appetite)} miliar; Risk Tolerance {money(tolerance)} miliar"><title>Batas risiko perusahaan sebagai referensi, bukan batas indikator atau wilayah. Batang dibatasi pada Risk Tolerance; nominal deviasi akhir tahun tetap ditampilkan.</title><rect x="8" y="8" width="304" height="9" rx="4" fill="#294358"/><rect x="8" y="8" width="{fill:.2f}" height="9" rx="4" fill="{color}"/><line x1="{marker:.2f}" y1="3" x2="{marker:.2f}" y2="23" stroke="#fff" stroke-width="2"/><line x1="{marker2:.2f}" y1="3" x2="{marker2:.2f}" y2="23" stroke="#fff" stroke-width="2"/><line x1="312" y1="3" x2="312" y2="23" stroke="#fff" stroke-width="2"/><text x="{max(28,marker):.2f}" y="31" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Limit</text><text x="{marker2:.2f}" y="42" font-size="10" fill="#c3d9e9" text-anchor="middle">Risk Appetite</text><text x="312" y="31" font-size="10" fill="#c3d9e9" text-anchor="end">Risk Tolerance</text></svg>'
         else:
             meter='<div class="cc-unit">Data batas risiko atau deviasi tidak tersedia</div>'
         thresholds=''
@@ -7531,7 +8632,56 @@ def render_command_center(*, executive=False):
                 display=money(amount)+' miliar' if np.isfinite(amount) else '—'
                 items.append(f'<div><span>{label} {year}</span><b>{display}</b></div>')
             thresholds='<div class="cc-risk-thresholds">'+''.join(items)+'</div><div class="cc-unit">Batas risiko perusahaan (nasional, referensi)</div>'
-        return f'<div class="cc-exposure"><strong class="cc-risk-value cc-risk-{status}" style="color:{color}">{value}</strong><div class="cc-unit">Deviasi terhadap target</div>{meter}{thresholds}</div>'
+        return f'<div class="cc-exposure"><strong class="cc-risk-value cc-risk-{status}" style="color:{color}">{value}</strong><div class="cc-unit">{caption}</div>{meter}{thresholds}</div>'
+    def exposure_detail():
+        info, annual_target = exposure_basis(exposure_region)
+        can_rank = exposure in regional_cfg and len(exposure_regions)>1
+        show_rank = can_rank and st.query_params.get('exposure_rank')=='1'
+        if show_rank:
+            entries, available = [], 0
+            for region in exposure_regions[1:]:
+                item, goal = exposure_basis(region)
+                if item is None:
+                    continue
+                _, risk = rv_exposure_gap(item['estimate'], goal, exposure=='Biaya Klaim')
+                if not np.isfinite(risk):
+                    continue
+                available += 1
+                if risk > 0:
+                    entries.append((str(region), risk/1e9, money(risk), True))
+            entries.sort(key=lambda x: -x[1])
+            label = 'Kelebihan biaya klaim' if exposure == 'Biaya Klaim' else 'Kekurangan penerimaan'
+            body = f'<div class="cc-unit">{label} terhadap target {year} · miliar</div>'
+            if entries:
+                body += bars(entries[:10])
+            elif available:
+                body += '<p>Tidak ada deviasi merugikan pada wilayah yang dapat dihitung.</p>'
+            else:
+                body += '<p>Data atau target tahunan wilayah belum tersedia.</p>'
+            body += f'<div class="cc-unit">{available} dari {len(exposure_regions)-1} wilayah dapat dihitung.</div>'
+            body += f'<a class="cc-exposure-action" href="{link("diagnostic")}" target="_self">Lihat rincian proyeksi</a>'
+            return panel('Deviasi akhir tahun per wilayah', body)
+        items = []
+        if info:
+            cutoff = info['cutoff']
+            items.append(('Realisasi sampai '+rv_executive_period(cutoff), info['actual']))
+            if cutoff.month < 12:
+                start = rv_executive_period(cutoff+1).split()[0]
+                period = start+'–Desember' if cutoff.month<11 else 'Desember'
+                name = 'Estimasi musiman' if info['fallback'] else 'Proyeksi'
+                items.append((name+' '+period, float(info['future'].sum())))
+            items.append(('Total akhir tahun' if cutoff.month==12 else 'Proyeksi akhir tahun', info['estimate']))
+        items.append(('Target tahunan', annual_target))
+        rows = []
+        for label, amount in items:
+            display = money(amount) if np.isfinite(amount) else '—'
+            rows.append(f'<div><span>{escape(label)}</span><b>{display}</b></div>')
+        details = f'<div class="cc-unit">{escape(exposure_region)} · miliar</div>'
+        details += '<div class="cc-exposure-breakdown">'+''.join(rows)+'</div>'
+        if can_rank:
+            details += f'<a class="cc-exposure-action" href="{link("diagnostic",exposure_rank="1")}" target="_self">Lihat 10 deviasi wilayah terbesar ↗</a>'
+        return panel(f'Rincian akhir tahun {year}',details)
+
     def exposure_panel():
         return f'<div class="cc-panel cc-selectable cc-exposure-panel"><div class="cc-panel-heading"><a href="{link("diagnostic")}" target="_self">Risk Exposure ↗</a>{cc_help("Risk Exposure")}<div class="cc-pickers">{selector("exposure",exposure_options,exposure,screen)}{selector("exposure_region",exposure_regions,exposure_region,screen) if len(exposure_regions)>1 else ""}</div></div>{exposure_body()}</div>'
     def prediction(interactive=False, safety_mode=False):
@@ -7570,7 +8720,7 @@ def render_command_center(*, executive=False):
         return '<div class="cc-legend">'+''.join(f'<a href="{link(screen,indicator=k)}" target="_self">{escape(diagnostic_label(k))}</a>' for k in regional_cfg)+'</div>'
     bulletin = ""
     if screen=='executive':
-        # Reuse the six values already shown by the gauges. No additional model runs.
+        # Gunakan hasil proyeksi yang sama untuk teks, grafik, dan eksposur.
         probability_data = list(probability_values())
         brief = rv_forecast_brief(end, book, cfg, stats, series, probability_data)
         bulletin = rv_executive_ticker(brief)
@@ -7604,7 +8754,7 @@ def render_command_center(*, executive=False):
     elif screen=='trend':
         cards=[]; panels=[selectable_panel('Trend Analysis',heat(trend_indicator),'trend','trend_indicator',trend_options,trend_indicator)]
     else:
-        cards=[]; panels=[exposure_panel(),panel('Deviasi Wilayah',bars([(str(r),v/1e9,money(v),True) for r,v in contribution(exposure)[1].loc[lambda x:x>0].nlargest(10).items()]) if exposure in regional_cfg else '<p>Data target wilayah tidak tersedia untuk indikator ini.</p>')]
+        cards=[]; panels=[exposure_panel(),exposure_detail()]
     nav=''
     css='''<style>[data-testid="stSidebar"],[data-testid="stHeader"], [data-testid="stToolbar"]{display:none!important}.block-container{padding:0!important;max-width:none!important}.cc-stage{position:fixed;inset:0;z-index:999999;background:#071522;display:flex;align-items:center;justify-content:center;font-family:Barlow,Arial,sans-serif;color:#e6f0fa}.cc-board{container-type:inline-size;width:min(100vw,177.7778vh);aspect-ratio:16/9;background:#0a1c2d;padding:1.2%;box-sizing:border-box;display:grid;grid-template-rows:8% 3% 15% 1fr 3%;gap:1%;overflow:hidden}.cc-board *{box-sizing:border-box;font-family:Barlow,Arial,sans-serif}.cc-head{display:flex;align-items:center;justify-content:space-between;gap:1cqw}.cc-head img{max-width:12cqw;max-height:3.6cqw;object-fit:contain}.cc-head h2{color:white;font-size:1.9cqw;margin:0;text-align:center}.cc-head span{font-size:.95cqw;color:#a8c9dd}.cc-nav{display:flex;gap:.4cqw;align-items:center}.cc-nav a{flex:1;text-align:center;background:#142f46;border:1px solid #31516b;padding:.4cqw;color:#d4e7f5!important;text-decoration:none!important;font-size:.85cqw;white-space:nowrap}.cc-nav a.active,.cc-nav a:hover{background:#256180}.cc-cards{display:flex;gap:.65cqw;min-height:0}.cc-card,.cc-panel{background:#102a40;border:1px solid #29465e;border-radius:.35cqw;color:#e6f0fa!important;text-decoration:none!important;min-width:0;overflow:hidden}.cc-card{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.7cqw;gap:.25cqw}.cc-card small{font-size:1cqw;color:#b9d0e1}.cc-card strong{font-size:2cqw;color:white;line-height:1.1}.cc-card span{font-size:.85cqw}.cc-card .bad{color:#ff627e}.cc-card .muted{color:#b5d0e2}.cc-panels{display:grid;grid-template-columns:32% 39% 1fr;grid-template-rows:56% 1fr;gap:.65cqw;min-height:0}.cc-panel{padding:.65cqw;display:flex;flex-direction:column}.cc-panel h3{font-weight:800;text-transform:uppercase;font-size:1.15cqw;color:white;margin:0 0 .35cqw;line-height:1.1}.cc-panel svg{display:block;width:100%;height:0;flex:1;min-height:0}.cc-panel svg text{fill:#b6cadd;font-size:10px}.cc-unit,.cc-legend{font-size:.73cqw;color:#b4cadd}.cc-legend{display:flex;gap:.5cqw;flex-wrap:wrap}.cc-bar{display:grid;grid-template-columns:42% 33% 25%;align-items:center;gap:.15cqw;margin:.25cqw 0;font-size:.86cqw;min-height:1.2cqw}.cc-bar i{background:#2a4358;height:.6cqw;display:block}.cc-bar b{display:block;height:100%}.cc-bar em{text-align:right;font-style:normal}.cc-alert{font-size:.87cqw;color:#ff9696;margin:.25cqw 0;display:flex;justify-content:space-between}.cc-foot{display:flex;justify-content:space-between;color:#a6bdce;font-size:.72cqw}.cc-board a:hover{border-color:#65d4ef;filter:brightness(1.12)}.cc-panel p{font-size:.9cqw}.cc-heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:.75cqw;color:white}.cc-heat td,.cc-heat th{padding:.15cqw;text-align:center}.cc-heat td:first-child{text-align:left}.cc-panel a{color:#7bd9f5!important;margin:.2cqw}.cc-panel[href]{border-color:#426d86}.cc-panel{overflow:auto}.cc-sustainability{grid-template-columns:1fr 1fr 0.85fr;grid-template-rows:66% 1fr}.cc-sustainability>.cc-panel:nth-child(1){grid-column:1/3;grid-row:1}.cc-sustainability>.cc-panel:nth-child(2){grid-column:3;grid-row:1/3}.cc-sustainability>.cc-panel:nth-child(3){grid-column:1;grid-row:2}.cc-sustainability>.cc-panel:nth-child(4){grid-column:2;grid-row:2}.cc-sustainability .cc-panel h3{margin:0 0 .5cqw}.cc-control{margin:.9cqw 0;border-bottom:1px solid #345169;padding-bottom:.7cqw;font-size:1cqw}.cc-control-row{display:flex;align-items:center;gap:.5cqw;margin-top:.4cqw}.cc-control-row strong{flex:1;font-size:1.6cqw}.cc-control-row a,.cc-reset{display:inline-block;background:#20465f;border:1px solid #426d86;border-radius:.3cqw;padding:.45cqw .8cqw;text-decoration:none!important;font-size:1cqw}.cc-reset{text-align:center;margin-top:.5cqw!important}.cc-sustainability .cc-panel svg{display:block;height:0;flex:1;min-height:0}.cc-sustainability .cc-panel p{line-height:1.4}</style>'''
     css += "<style>.cc-heading-sub{float:right;font-size:.75cqw;font-weight:400;text-transform:none;color:#b8cfe0;letter-spacing:0}.cc-safety,.cc-forecast,.cc-performance{grid-template-columns:1fr;grid-template-rows:1fr}.cc-detail{font-size:1.15cqw;flex:1}.cc-detail td,.cc-detail th{padding:.55cqw;text-align:right}.cc-detail td:first-child,.cc-detail th:first-child{text-align:left}.cc-executive .cc-bar{margin:.12cqw 0}.cc-forecast svg text{font-size:7px}</style>"
@@ -7704,6 +8854,19 @@ def render_command_center(*, executive=False):
     .cc-board .cc-trend-pill{display:block;border-radius:999px;padding:.16cqw .12cqw;background:var(--pill-color);border:1px solid color-mix(in srgb,var(--pill-color) 85%,white);color:#fff;text-shadow:0 1px 2px #10283b;font-weight:600;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
     .cc-board .cc-trend-table th{color:#c2d9e9!important}.cc-board .cc-trend-table td:first-child{color:#e5f1fa!important}
     </style>"""
+    if screen == 'diagnostic':
+        css += '''<style>
+        .cc-diagnostic .cc-unit {font-size:1.02cqw;line-height:1.45}
+        .cc-exposure-breakdown {display:grid;gap:.55cqw;padding:1.1cqw .15cqw}
+        .cc-exposure-breakdown>div {display:flex;justify-content:space-between;gap:1.1cqw;
+            align-items:center;font-size:1.12cqw;padding:.9cqw .7cqw;border-bottom:1px solid #315872}
+        .cc-exposure-breakdown b {font-size:1.55cqw;white-space:nowrap;font-variant-numeric:tabular-nums}
+        .cc-exposure-breakdown>div:nth-last-child(2) {color:#7be9ff;background:#153950}
+        .cc-exposure-action {font-size:1.05cqw;text-align:center;padding:.8cqw;
+            border-radius:.3cqw;border:1px solid #4382a2;background:#173e56;text-decoration:none}
+        .cc-exposure-action:hover,.cc-exposure-action:focus-visible {background:#205069;text-decoration:underline}
+        .cc-diagnostic .cc-bar {font-size:1cqw;gap:.2cqw;margin:.52cqw 0;grid-template-columns:42% 31% 24%}
+        </style>'''
     css += '<style>@keyframes cc-risk-pulse{0%,100%{opacity:1}50%{opacity:.3}}.cc-risk-value.cc-risk-red{animation:cc-risk-pulse 1s ease-in-out infinite}.cc-risk-value.cc-risk-yellow{animation:cc-risk-pulse 3s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.cc-risk-value{animation:none!important}}</style>'
     if screen == 'executive':
         css += RV_BULLETIN_STYLE
@@ -8381,6 +9544,50 @@ def rv_dashboard_forecast(monthly, cutoff, nonnegative=True):
     return future, errors, 'Estimasi musiman', score
 
 
+def rv_year_end_estimate(series, end, nonnegative=True):
+    """Satu dasar untuk proyeksi akhir tahun dan eksposur. Desember lengkap memakai realisasi."""
+    import numpy as np
+    import pandas as pd
+    history = series.loc[:end].replace([np.inf, -np.inf], np.nan).dropna().sort_index()
+    if history.empty or history.index.has_duplicates or history.index[-1].year != end.year:
+        return None
+    cutoff = history.index[-1]
+    periods = pd.period_range(f'{end.year}-01', cutoff, freq='M')
+    current = history.reindex(periods)
+    if current.isna().any() or (nonnegative and (current < 0).any()):
+        return None
+    actual = float(current.sum())
+    forecast = pd.Series(dtype=float, index=pd.PeriodIndex([], freq='M'))
+    fallback = False
+    model = 'Realisasi'
+    if cutoff.month < 12:
+        result = rv_dashboard_forecast(history, cutoff, nonnegative)
+        if result is None:
+            return None
+        values = np.asarray(result[0], dtype=float)
+        if values.shape != (12 - cutoff.month,) or not np.isfinite(values).all():
+            return None
+        forecast = pd.Series(values, index=pd.period_range(cutoff+1, periods=len(values), freq='M'))
+        model = result[2]
+        fallback = model == 'Estimasi musiman'
+    estimate = actual + float(forecast.sum())
+    if not np.isfinite(estimate):
+        return None
+    return dict(series=history, cutoff=cutoff, actual=actual, future=forecast,
+                estimate=estimate, fallback=fallback, model=model)
+
+
+def rv_exposure_gap(estimate, annual, is_claim):
+    """Tanda nominal mengikuti proyeksi dikurangi target; risiko hanya pada sisi yang merugikan."""
+    import numpy as np
+    if not np.isfinite(estimate) or not np.isfinite(annual) or annual <= 0:
+        return np.nan, np.nan
+    gap = float(estimate) - float(annual)
+    if abs(gap) < 0.005e9:
+        gap = 0.0
+    return gap, max(0.0, gap if is_claim else -gap)
+
+
 def rv_forecast_brief(end, book, cfg, stats, series, probability_data):
     """Peringatan nasional mengikuti periode terakhir tiap indikator, bukan filter grafik."""
     import numpy as np
@@ -8397,21 +9604,20 @@ def rv_forecast_brief(end, book, cfg, stats, series, probability_data):
         if s.empty or s.index[-1].year != end.year:
             continue
         cutoff = s.index[-1]
-        if cutoff.month == 12 and key != 'Kecelakaan':
+        if cutoff.month == 12:
+            if key != 'Kecelakaan':
+                continue
+            result = rv_dashboard_forecast(s, cutoff, True)
+            if result is None or len(result[0]) != 12:
+                continue
+            future = pd.Series(result[0], index=pd.period_range(cutoff+1, periods=12, freq='M'))
+            projections[key] = dict(series=s, future=future, estimate=float(future.sum()), annual=np.nan,
+                                    fallback=result[2]=='Estimasi musiman', cutoff=cutoff)
             continue
-        actual = s.reindex(pd.period_range(f'{end.year}-01', cutoff, freq='M'))
-        if actual.isna().any():
-            continue
-        result = rv_dashboard_forecast(s, cutoff, key != 'Laba Bersih')
-        if result is None:
-            continue
-        future = pd.Series(result[0], index=pd.period_range(cutoff+1, periods=len(result[0]), freq='M'))
-        if future.empty or future.index[-1].month != 12 or not np.isfinite(future).all():
-            continue
-        estimate = float(future.sum() + (actual.sum() if cutoff.month < 12 else 0))
-        annual = stats(key)[2] if key in cfg and future.index[0].year == end.year else np.nan
-        projections[key] = dict(series=s, future=future, estimate=estimate, annual=annual,
-                                fallback=result[2]=='Estimasi musiman', cutoff=cutoff)
+        info = rv_year_end_estimate(s, end, key != 'Laba Bersih')
+        if info is not None:
+            info['annual'] = stats(key)[2] if key in cfg else np.nan
+            projections[key] = info
     return dict(year=end.year, projections=projections, probabilities=probability_data,
                 outlook=rv_executive_sustainability(book, end))
 
@@ -8616,4 +9822,6 @@ RV_BULLETIN_STYLE = """
 </style>
 """
 
+if st.session_state.rv_selected_page != RV_DISASTER_PAGE:
+    rv_prepare_finance_dataset()
 _render_result = render_page(PAGES.index(selected))
